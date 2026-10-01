@@ -46,7 +46,8 @@
           {
             "id": "todo_list",
             "type": "TaskListSectionNode",
-            "variant": "singleCard"
+            "variant": "multiCard",
+            "seeAllTab": "tab_calendar"
           }
         ]
       },

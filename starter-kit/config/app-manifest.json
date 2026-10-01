@@ -3,18 +3,12 @@
   "description": "Track your health data and complete your daily study tasks.",
   "version": "1.0.0",
   "configSchemaVersion": "1",
-  "theme": {
-    "brandColors": {
-      "brand": "#2c6e49",
-      "accent": "#4dabf7",
-      "background": "#EDF1F5"
-    }
-  },
   "header": {
     "title": "Welcome",
     "subtitle": "Track your data and complete your daily tasks",
     "showSettings": true,
     "showNotifications": true,
+    "showEditButton": false,
     "profileIcon": true,
     "settingsViewPath": "views/secondary/settings.json",
     "notificationsViewPath": "views/secondary/notifications.json"
