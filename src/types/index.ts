@@ -516,27 +516,15 @@ export interface StreakRisk {
   streak: number;
   /** The day that was missed, for a message that wants to name it. */
   missedDay: string | null;
-  /**
-   * Past days that still hold tasks the participant can finish.
-   *
-   * A different thing to warn about from `missedDay`, and the more useful one: a missed day is gone,
-   * whereas these can still be put right. A prompt should say which it is looking at — the two want
-   * opposite copy.
-   */
+  /** Past days that still hold tasks the participant can finish. Unlike `missedDay`, still fixable. */
   unfinishedDays: number;
 }
 
 /**
  * How one day of a week strip reads.
  *
- * The two `DayVerdict` members are the settled answers. The other two are what `DayVerdict`
- * deliberately has no member for, split apart for display because they look the same to the schedule
- * and mean very different things to the participant:
- *
- *  - `pending` — a day already past that still has tasks the participant can finish. Their completion
- *    window outlives the day, so nothing has been missed and the schedule holds no verdict; but there
- *    is work sitting there, and a strip that drew it like an untouched day would never say so.
- *  - `open` — nothing to act on: today, the days ahead, and any past day nothing was scheduled on.
+ * `pending` is a past day whose tasks are still completable — nothing missed, but work sitting there.
+ * `open` is anything with nothing to act on: today, days ahead, and past days with nothing scheduled.
  */
 export type StreakDayState = DayVerdict | 'pending' | 'open';
 
@@ -607,7 +595,7 @@ export interface ScheduleService {
   getCurrentStreak(): number;
   /** The longest such run on record. */
   getLongestStreak(): number;
-  /** The seven days of the week containing `reference` (default today), Monday first. */
+  /** The trailing window of days the streak strip draws, oldest first. */
   getStreakWeek(reference?: Date): StreakDay[];
   /** Past days that still hold tasks the participant can finish — what the strip marks `pending`. */
   getUnfinishedDays(): StreakDay[];
@@ -627,8 +615,6 @@ export interface QuestionnaireDataService {
   getQuestions(assessmentName: string): Promise<Question[]>;
   /** Submit completed questionnaire result. */
   submitResult(result: QuestionnaireResult): Promise<void>;
-  /** Re-fetch every definition, ignoring what is cached — the header's refresh runs this. */
-  refresh(): Promise<void>;
   /** Clear in-memory definitions and persisted cache. Called on sign-out. */
   clear(): Promise<void>;
 }
