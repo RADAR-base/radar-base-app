@@ -27,7 +27,6 @@ import {
   SPEECH_REVIEW_SUBTEXT_NO_REPLAY,
 } from './questionnaire/SpeechPanel';
 import { matrixPageTitle, toQuestionPages } from './questionnaire/matrixGroups';
-import { richLabel } from './questionnaire/richLabel';
 import { panelBehaviour } from './questionnaire/panelBehaviour';
 import { EdgeFade, FADE_HEIGHT } from './questionnaire/EdgeFade';
 import { QuestionError, REQUIRED_MESSAGE } from './questionnaire/QuestionError';
@@ -131,6 +130,9 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
   const [timestamps, setTimestamps] = useState<Record<string, QuestionTimestamp>>({});
   // Reported by the speech input; drives whether this screen keeps its footer (see `showFooter`).
   const [speechPhase, setSpeechPhase] = useState<SpeechPhase>('idle');
+  // An input dragging inside the panel holds it still for the length of the gesture.
+  const [scrollLocked, setScrollLocked] = useState(false);
+  const handleScrollLock = useCallback((locked: boolean) => setScrollLocked(locked), []);
   /**
    * Measured height of the review screen's heading, used to centre the controls on the *page* rather
    * than in the space the heading leaves below it.
@@ -339,17 +341,6 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
   const handleValidityChange = useCallback((valid: boolean) => {
     answerValid.current = valid;
   }, []);
-
-  /**
-   * Held still while an input inside the panel is being dragged.
-   *
-   * Claiming the gesture isn't enough on its own: `onShouldBlockNativeResponder` is Android-only, and
-   * on iOS the enclosing `ScrollView` is a native view whose own pan recogniser can cancel the touches
-   * out from under the JS responder. Turning the scroller off for the length of the gesture is the
-   * only thing that reliably stops the page moving under the finger.
-   */
-  const [scrollLocked, setScrollLocked] = useState(false);
-  const handleScrollLock = useCallback((locked: boolean) => setScrollLocked(locked), []);
 
   const goNext = useCallback(() => {
     // Hold them here and show why, rather than carrying a bad answer forward.
@@ -773,10 +764,10 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                 // a frequent event is a comparison rather than a render.
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
-                  // Set even on a View panel, where it is simply ignored — see `panelBehaviour`
-                  // for which pages refuse to scroll and why. `&& !scrollLocked`: an input
-                  // dragging inside this panel holds it still for the length of the gesture —
-                  // see `handleScrollLock`.
+                // Set even on a View panel, where it is simply ignored — see `panelBehaviour`
+                  // for which pages refuse to scroll and why. `&& !scrollLocked`: an input dragging
+                  // inside this panel holds it still for the length of the gesture — see
+                  // `handleScrollLock`.
                   scrollEnabled={behaviour.scrollEnabled && !scrollLocked}
               >
                 {!question ? (
@@ -814,7 +805,7 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                       >
                         {/* Same pairing as an `info` screen: the task name is the small grey kicker
                             and the line telling you what to do is the heading. */}
-                        <Text style={[styles.sectionHeader, { color: muted }]}>{richLabel(questionTitle)}</Text>
+                        <Text style={[styles.sectionHeader, { color: muted }]}>{questionTitle}</Text>
                         <Text style={[styles.title, { color: brand }]}>
                           {allowReplay ? SPEECH_REVIEW_SUBTEXT : SPEECH_REVIEW_SUBTEXT_NO_REPLAY}
                         </Text>
@@ -841,7 +832,7 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                             into the title instead. */}
                         {sectionHeader && questionTitle !== sectionHeader ? (
                           <Text style={[styles.sectionHeader, { color: muted }]}>
-                            {richLabel(sectionHeader)}
+                            {sectionHeader}
                           </Text>
                         ) : null}
                         {isSpeechPanel ? (
@@ -852,11 +843,11 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                           // Folds away once recording starts — see `CollapsibleHeading`.
                           <CollapsibleHeading
                             collapsed={isActive && speechPhase === 'recording'}
-                            text={richLabel(questionTitle) ?? ''}
+                            text={questionTitle ?? ''}
                             textStyle={[styles.sectionHeader, { color: muted }]}
                           />
                         ) : (
-                          <Text style={[styles.title, { color: brand }]}>{richLabel(questionTitle)}</Text>
+                          <Text style={[styles.title, { color: brand }]}>{questionTitle}</Text>
                         )}
                       </View>
                     )}
