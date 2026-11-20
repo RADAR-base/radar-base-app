@@ -87,6 +87,8 @@ export {
   ToDoStatusNode,
   DataWheelCardNode,
   CalendarContributionCardNode,
+  StudyInfoCardNode,
+  TextCardNode,
   BarChartCardNode,
   ArcDataCardNode,
   LineGraphCardNode,

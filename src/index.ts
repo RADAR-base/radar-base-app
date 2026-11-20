@@ -91,6 +91,8 @@ export {
   ToDoStatusNode,
   DataWheelCardNode,
   CalendarContributionCardNode,
+  StudyInfoCardNode,
+  TextCardNode,
   CardSectionNode,
   TaskListSectionNode,
   ConnectDevicesMenuNode,
