@@ -282,7 +282,7 @@ export function VerticalSliderInput({
   const [top, setTop] = useState(0);
   const { height: windowHeight } = useWindowDimensions();
   const safeArea = useBottomInset();
-  const frame = useRef<View>(null);
+  const frame = useRef<React.ComponentRef<typeof View>>(null);
 
   /**
    * Everything between where we start and the bottom of the screen, less what the host keeps there.

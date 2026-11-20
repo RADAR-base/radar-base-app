@@ -42,7 +42,7 @@ export abstract class ScheduleServiceBase implements ScheduleService {
   private refreshTimer: ReturnType<typeof setInterval> | null = null;
   private refetchTimer: ReturnType<typeof setInterval> | null = null;
   private appStateSubscription: NativeEventSubscription | null = null;
-  private lastAppState: string = AppState.currentState;
+  private lastAppState: string = AppState.currentState ?? 'active';
   private initialized = false;
   private openedTaskIds = new Set<string>();
   private activeDays = new Set<string>();
