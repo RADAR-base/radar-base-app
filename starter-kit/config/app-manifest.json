@@ -3,12 +3,19 @@
   "description": "Track your health data and complete your daily study tasks.",
   "version": "1.0.0",
   "configSchemaVersion": "1",
+  "theme": {
+    "brandColors": {
+      "brand": "#e07a5f",
+      "accent": "#3d405b",
+      "background": "#f4f1de",
+      "card": "#ffffff"
+    }
+  },
   "header": {
     "title": "Welcome",
     "subtitle": "Track your data and complete your daily tasks",
     "showSettings": true,
     "showNotifications": true,
-    "showEditButton": false,
     "profileIcon": true,
     "settingsViewPath": "views/secondary/settings.json",
     "notificationsViewPath": "views/secondary/notifications.json"
@@ -17,20 +24,30 @@
     {
       "id": "tab_home",
       "label": "Home",
+      "showLabel": false,
       "icon": "home",
       "viewPath": "views/home.json"
     },
     {
       "id": "tab_calendar",
       "label": "Calendar",
+      "showLabel": false,
       "icon": "calendar",
       "viewPath": "views/calendar.json"
     },
     {
       "id": "tab_profile",
       "label": "Profile",
+      "showLabel": false,
       "icon": "person",
       "viewPath": "views/profile.json"
+    },
+    {
+      "id": "tab_data",
+      "label": "Data",
+      "icon": "data",
+      "showLabel": false,
+      "viewPath": "views/data.json"
     }
   ],
   "secondaryViews": {

@@ -583,6 +583,17 @@ export interface OnDemandTask {
   endText?: string;
 }
 
+/** A bundled on-demand task for development; its answers are never uploaded. */
+export interface DemoTask {
+  name: string;
+  title?: string;
+  taskType?: string;
+  estimatedMinutes?: number;
+  startText?: string;
+  endText?: string;
+  questions: Question[];
+}
+
 export interface ScheduleService {
   init(): Promise<void>;
   /** Fetch the schedule from the appserver and cache locally. Falls back to cache on failure. */
@@ -630,14 +641,14 @@ export interface QuestionnaireDataService {
     language?: string,
     options?: { refetch?: boolean },
   ): Promise<void>;
-  /** Register locally bundled questionnaire definitions. */
-  registerBundled(assessmentName: string, questions: Question[]): void;
+  /** Register locally bundled questionnaire definitions; `localOnly` ones are never uploaded. */
+  registerBundled(assessmentName: string, questions: Question[], options?: { localOnly?: boolean }): void;
+  /** Re-fetch every definition, ignoring what is cached — the header's refresh runs this. */
+  refresh(): Promise<void>;
   /** Get questions for a specific assessment by name. */
   getQuestions(assessmentName: string): Promise<Question[]>;
   /** Submit completed questionnaire result. */
   submitResult(result: QuestionnaireResult): Promise<void>;
-  /** Re-fetch every definition, ignoring what is cached — the header's refresh runs this. */
-  refresh(): Promise<void>;
   /** Clear in-memory definitions and persisted cache. Called on sign-out. */
   clear(): Promise<void>;
 }

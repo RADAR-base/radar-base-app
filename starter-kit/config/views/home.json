@@ -23,16 +23,26 @@
             "id": "task_completed",
             "type": "DataWheelCardNode",
             "size": "small",
-            "title": "Tasks To Complete",
+            "title": "Todays Tasks",
             "metric": "task_completed",
             "showTotal": true,
             "showOpenButton": false
           },
           {
-            "id": "card_current_streak",
+            "id": "card_health_data",
             "type": "StatCardNode",
-            "statsType": "currentStreak",
-            "size": "small"
+            "statsType": "data",
+            "dataType": "heart_rate",
+            "label": "Heart Rate",
+            "unit": "BPM",
+            "value": "72",
+            "size": "large"
+          },
+          {
+            "id": "ondemand",
+            "type": "OnDemandCardNode",
+            "title": "Report your health",
+            "showDescription": false
           }
         ]
       },
@@ -41,108 +51,652 @@
         "type": "OnDemandCardNode"
       },
       {
+        "id": "demo-date-time",
+        "type": "OnDemandCardNode",
+        "title": "Try the date and time pickers",
+        "description": "A demo task for testing. Answers stay on this phone.",
+        "task": {
+          "name": "demo_date_time",
+          "title": "Date and time demo",
+          "estimatedMinutes": 1,
+          "startText": "A short demo of the date and time questions.",
+          "endText": "Thanks for trying the demo. Nothing was sent.",
+          "questions": [
+            {
+              "field_name": "demo_last_seizure_date",
+              "form_name": "demo_date_time",
+              "field_type": "text",
+              "field_label": "When did this last happen?",
+              "text_validation_type_or_show_slider_number": "date_dmy",
+              "text_validation_max": "today"
+            },
+            {
+              "field_name": "demo_bed_time",
+              "form_name": "demo_date_time",
+              "field_type": "text",
+              "field_label": "What time did you go to bed last night?",
+              "text_validation_type_or_show_slider_number": "time"
+            },
+            {
+              "field_name": "demo_event_datetime",
+              "form_name": "demo_date_time",
+              "field_type": "text",
+              "field_label": "When did it start?",
+              "text_validation_type_or_show_slider_number": "datetime_dmy",
+              "text_validation_max": "now"
+            },
+            {
+              "field_name": "demo_appointment_date",
+              "form_name": "demo_date_time",
+              "field_type": "text",
+              "field_label": "Pick a date in 2026.",
+              "text_validation_type_or_show_slider_number": "date_dmy",
+              "text_validation_min": "2026-01-01",
+              "text_validation_max": "2026-12-31"
+            }
+          ]
+        }
+      },
+      {
+        "id": "demo-matrix",
+        "type": "OnDemandCardNode",
+        "title": "Try the matrix questions",
+        "description": "Matrix questions from the COVID symptoms and vaping surveys. Answers stay on this phone.",
+        "task": {
+          "name": "demo_matrix",
+          "title": "Matrix demo",
+          "estimatedMinutes": 2,
+          "startText": "Symptom questions taken from the study definitions, to test the matrix layouts.",
+          "endText": "Thanks for trying the demo. Nothing was sent.",
+          "questions": [
+            {
+              "field_name": "fever",
+              "form_name": "ralpmh_covid_symptoms",
+              "section_header": "Do you have any COVID-19 Symptoms?",
+              "field_type": "matrix-radio",
+              "field_label": "Fever",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_common",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "dry_cough",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Dry cough",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_common",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "tiredness_or_fatigue",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Tiredness or fatigue",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_common",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "difficulty_breathing_or_sh",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Difficulty breathing or shortness of breath",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_common",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "loss_of_taste_or_smell",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Loss of taste or smell.",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_common",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "others",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Others",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_common",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "joint_pain",
+              "form_name": "ralpmh_covid_symptoms",
+              "section_header": "Do you have any other COVID-19 Symptoms?",
+              "field_type": "matrix-radio",
+              "field_label": "Joint pain",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "chest_pain",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Chest pain",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "muscle_pain",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Muscle pain",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "headache",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Headache",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "sore_throat",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Sore throat",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "diarrhoea",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Diarrhoea",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "conjunctivitis",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Conjunctivitis",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "a_rash_on_skin_or_discolou",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "A rash on skin, or discolouration of fingers or toes",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "difficulty_with_thinking_a",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Difficulty with thinking and concentration (sometimes referred to as \"brain fog\")",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "depression",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Depression",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "fast_beating_or_pounding_h",
+              "form_name": "ralpmh_covid_symptoms",
+              "field_type": "matrix-radio",
+              "field_label": "Fast-beating or pounding heart (also known as heart palpitations)",
+              "select_choices_or_calculations": [
+                {
+                  "code": "0",
+                  "label": "None "
+                },
+                {
+                  "code": "1",
+                  "label": "Mild "
+                },
+                {
+                  "code": "2",
+                  "label": "Moderate "
+                },
+                {
+                  "code": "3",
+                  "label": "Severe"
+                }
+              ],
+              "branching_logic": "[others] = '1' or [others] = '2'  or [others] = '3'",
+              "required_field": "y",
+              "matrix_group_name": "covid_symptom_secondary",
+              "field_annotation": "matrix-radio-type",
+              "evaluated_logic": "responses['others'] ==  '1' || responses['others'] ==  '2'  || responses['others'] ==  '3'"
+            },
+            {
+              "field_name": "unexplained_pain",
+              "form_name": "vaping_weekly_survey",
+              "section_header": "In the last few weeks, have you had the following:",
+              "field_type": "matrix-radio",
+              "field_label": "Unexplained pain or ache",
+              "select_choices_or_calculations": [
+                {
+                  "code": "1",
+                  "label": "Yes"
+                },
+                {
+                  "code": "0",
+                  "label": "No"
+                }
+              ],
+              "matrix_group_name": "last_two_weeks_matrix",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "night_sweats",
+              "form_name": "vaping_weekly_survey",
+              "field_type": "matrix-radio",
+              "field_label": "Very heavy night sweats",
+              "select_choices_or_calculations": [
+                {
+                  "code": "1",
+                  "label": "Yes"
+                },
+                {
+                  "code": "0",
+                  "label": "No"
+                }
+              ],
+              "matrix_group_name": "last_two_weeks_matrix",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "weight_loss",
+              "form_name": "vaping_weekly_survey",
+              "field_type": "matrix-radio",
+              "field_label": "Unexplained weight loss",
+              "select_choices_or_calculations": [
+                {
+                  "code": "1",
+                  "label": "Yes"
+                },
+                {
+                  "code": "0",
+                  "label": "No"
+                }
+              ],
+              "matrix_group_name": "last_two_weeks_matrix",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "unusual_lump",
+              "form_name": "vaping_weekly_survey",
+              "field_type": "matrix-radio",
+              "field_label": "Unusual lump or swelling anywhere",
+              "select_choices_or_calculations": [
+                {
+                  "code": "1",
+                  "label": "Yes"
+                },
+                {
+                  "code": "0",
+                  "label": "No"
+                }
+              ],
+              "matrix_group_name": "last_two_weeks_matrix",
+              "field_annotation": "matrix-radio-type"
+            },
+            {
+              "field_name": "unusual_fatigue",
+              "form_name": "vaping_weekly_survey",
+              "field_type": "matrix-radio",
+              "field_label": "Unusual fatigue",
+              "select_choices_or_calculations": [
+                {
+                  "code": "1",
+                  "label": "Yes"
+                },
+                {
+                  "code": "0",
+                  "label": "No"
+                }
+              ],
+              "matrix_group_name": "last_two_weeks_matrix",
+              "field_annotation": "matrix-radio-type"
+            }
+          ]
+        }
+      },
+      {
         "id": "section_todo",
         "type": "SectionNode",
         "title": "To Do",
-        "showSeeAll": false,
+        "showSeeAll": true,
         "seeAllTab": "tab_calendar",
         "children": [
           {
             "id": "todo_list",
             "type": "TaskListSectionNode",
-            "variant": "multiCard",
-            "seeAllTab": "tab_calendar"
-          }
-        ]
-      },
-      {
-        "id": "section_data_wheel",
-        "type": "SectionNode",
-        "title": "My Data",
-        "layout": "vertical",
-        "children": [
-          {
-            "id": "wheel_steps",
-            "type": "DataWheelCardNode",
-            "size": "large",
-            "title": "Steps Goal",
-            "metric": "steps_goal_percent",
-            "value": 4000,
-            "target": 10000
-          },
-          {
-            "id": "graph_heart_rate",
-            "type": "LineGraphCardNode",
-            "title": "Heart Rate",
-            "metric": "heart_rate",
-            "unit": "bpm",
-            "xAxis": "day",
-            "values": [
-              62, 64, 61, 68, 72, 88, 95, 84, 79, 74, 70, 76, 90, 102, 96, 85, 80, 77, 73, 69, 66,
-              64, 63, 61
-            ]
-          },
-          {
-            "id": "bars_steps_small",
-            "type": "BarChartCardNode",
-            "size": "small",
-            "title": "Steps",
-            "metric": "steps_daily",
-            "unit": "steps",
-            "values": [62, 81, 74, 98, 112, 86, 62]
-          },
-          {
-            "id": "bars_steps_large",
-            "type": "BarChartCardNode",
-            "size": "large",
-            "title": "Average",
-            "description": "Your daily steps across the last week.",
-            "metric": "steps_daily",
-            "unit": "steps",
-            "values": [62, 81, 74, 9, 112, 86, 62]
-          },
-          {
-            "id": "arc_readiness",
-            "type": "ArcDataCardNode",
-            "title": "Readiness",
-            "metric": "readiness_score",
-            "value": 82,
-            "target": 100
-          },
-          {
-            "id": "arc_resting_hr",
-            "type": "ArcDataCardNode",
-            "title": "Resting Heart Rate",
-            "metric": "resting_hr",
-            "value": 58,
-            "target": 120,
-            "reverse": true
-          }
-        ]
-      },
-      {
-        "id": "section_data",
-        "type": "SectionNode",
-        "title": "My Data",
-        "layout": "horizontal",
-        "children": [
-          {
-            "id": "vitals_sleep",
-            "type": "GraphDataNode",
-            "graphType": "sleep_hours",
-            "variant": "compact"
-          },
-          {
-            "id": "vitals_steps",
-            "type": "GraphDataNode",
-            "graphType": "steps",
-            "variant": "compact"
-          },
-          {
-            "id": "vitals_stress",
-            "type": "GraphDataNode",
-            "graphType": "stress",
-            "variant": "compact"
+            "variant": "singleCard"
           }
         ]
       },

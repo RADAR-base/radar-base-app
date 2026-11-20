@@ -9,37 +9,66 @@ import {
   layout as layoutTokens,
   tracking,
 } from '../../../../theme/theme';
+import { useCoreServices } from '../../../../core/CoreServicesContext';
+import { EVENTS } from '../../../../core/EventBus';
+import type { DemoTask } from '../../../../types';
 import type { NodeProps } from '../../types';
 import { ON_DEMAND_VIEW } from '../section/OnDemandTaskListNode';
+import { inferTaskType } from '../section/TaskDayList';
+
+function parseDemoTask(value: unknown): DemoTask | null {
+  const task = value as Partial<DemoTask> | undefined;
+  if (!task || typeof task.name !== 'string' || !Array.isArray(task.questions)) return null;
+  return task as DemoTask;
+}
 
 /**
  * The entry point to a study's on-demand tasks (Figma 4297:3002). Opens the built-in task list, or
- * the study's own view when the blueprint sets `viewPath`.
+ * the study's own view when the blueprint sets `viewPath`. An inline `task` opens that task
+ * directly instead, for testing; its answers are never uploaded.
  */
 export function OnDemandCardNode({ node, context }: NodeProps) {
+  const { questionnaireData, eventBus } = useCoreServices();
+  const demoTask = parseDemoTask(node.task);
   const title = typeof node.title === 'string' ? node.title : 'Notice a change?';
   const description =
     typeof node.description === 'string'
       ? node.description
       : 'Let us know about any changes to your health';
   const showDescription = node.showDescription !== false && !!description;
-  const viewPath =
-    typeof node.viewPath === 'string' && node.viewPath ? node.viewPath : ON_DEMAND_VIEW;
+  const viewPath = typeof node.viewPath === 'string' && node.viewPath ? node.viewPath : ON_DEMAND_VIEW;
 
   const tokens = getColorTokens(context.colorScheme ?? 'light', context.theme.brandColors).card
     .onDemand;
+
+  const onPress = () => {
+    if (!demoTask) {
+      context.dispatch({
+        type: 'OpenCustomView',
+        viewUrl: viewPath,
+        params: { title, description: showDescription ? description : '' },
+      });
+      return;
+    }
+    const taskName = demoTask.title ?? title;
+    questionnaireData.registerBundled(demoTask.name, demoTask.questions, { localOnly: true });
+    eventBus.emit(EVENTS.OPEN_TASK_INSTRUCTIONS, {
+      taskId: `on_demand:${demoTask.name}`,
+      assessmentName: demoTask.name,
+      taskName,
+      taskType: inferTaskType(taskName, demoTask.taskType),
+      startText: demoTask.startText,
+      endText: demoTask.endText,
+      duration: demoTask.estimatedMinutes ? `${demoTask.estimatedMinutes} min` : undefined,
+      questionNumber: `x${demoTask.questions.length}`,
+    });
+  };
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={showDescription ? `${title}. ${description}` : title}
-      onPress={() =>
-        context.dispatch({
-          type: 'OpenCustomView',
-          viewUrl: viewPath,
-          params: { title, description: showDescription ? description : '' },
-        })
-      }
+      onPress={onPress}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: tokens.background },

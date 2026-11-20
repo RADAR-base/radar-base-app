@@ -1,0 +1,139 @@
+{
+  "blueprintVersion": "1",
+  "root": {
+    "id": "root_study_info",
+    "type": "ViewNode",
+    "isCanvas": true,
+    "title": "About this study",
+    "gap": 9,
+    "children": [
+      {
+        "id": "section_what_we_do",
+        "type": "SectionNode",
+        "title": "What we do",
+        "children": [
+          {
+            "id": "card_what_we_do",
+            "type": "CardNode",
+            "isCanvas": true,
+            "children": [
+              {
+                "id": "text_what_we_do",
+                "type": "TextNode",
+                "text": "We are exploring how continuous remote monitoring can support people. The study collects passive data from wearables and smartphones. The study enrolls 800 participants across four NHS sites and is a collaboration between respiratory clinicians, academic researchers and digital health partners, with all data managed in line with leading security and privacy standards.",
+                "style": "body"
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        "id": "section_aims",
+        "type": "SectionNode",
+        "title": "Our aims",
+        "children": [
+          {
+            "id": "card_aim_1",
+            "type": "CardNode",
+            "isCanvas": true,
+            "children": [
+              {
+                "id": "text_aim_1_title",
+                "type": "TextNode",
+                "text": "Detect early signals of change",
+                "style": "heading3"
+              },
+              {
+                "id": "text_aim_1_desc",
+                "type": "TextNode",
+                "text": "Identify patterns in passively collected data",
+                "style": "body"
+              }
+            ]
+          },
+          {
+            "id": "card_aim_2",
+            "type": "CardNode",
+            "isCanvas": true,
+            "children": [
+              {
+                "id": "text_aim_2",
+                "type": "TextNode",
+                "text": "Lower the rate of emergency admissions compared with standard care.",
+                "style": "body"
+              }
+            ]
+          },
+          {
+            "id": "card_aim_3",
+            "type": "CardNode",
+            "isCanvas": true,
+            "children": [
+              {
+                "id": "text_aim_3",
+                "type": "TextNode",
+                "text": "Improve accuracy on wearables",
+                "style": "body"
+              }
+            ]
+          }
+        ]
+      },
+
+      {
+        "id": "section_helping",
+        "type": "SectionNode",
+        "title": "How you are helping",
+        "children": [
+          {
+            "id": "text_helping_desc",
+            "type": "TextNode",
+            "text": "The amount of data we collected from participants throughout the study",
+            "style": "body"
+          },
+          {
+            "id": "chart_contributions",
+            "type": "BarChartCardNode",
+            "size": "large",
+            "title": "Monthly Data",
+            "description": "Data collected per month across the study.",
+            "metric": "monthly_contributions",
+            "unit": "records",
+            "values": [45, 62, 78, 85, 72, 58, 40]
+          }
+        ]
+      },
+      {
+        "id": "section_study_links",
+        "type": "SectionNode",
+        "title": "More information",
+        "children": [
+          {
+            "id": "card_study_links",
+            "type": "CardNode",
+            "isCanvas": true,
+            "flat": true,
+            "children": [
+              {
+                "id": "row_study_website",
+                "type": "SettingsRowNode",
+                "label": "Study website",
+                "variant": "link",
+                "url": "https://radar-base.org/",
+                "showDivider": true
+              },
+              {
+                "id": "row_privacy_policy",
+                "type": "SettingsRowNode",
+                "label": "Privacy policy",
+                "variant": "link",
+                "url": "https://radar-base.org/active-app-armt-privacy-policy/"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
