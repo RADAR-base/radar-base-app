@@ -229,7 +229,7 @@ export function MatrixRadioRows({
   pageInset = 0,
   submitAttempt = 0,
 }: MatrixRadioRowsProps) {
-  const scroller = useRef<ScrollView>(null);
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null);
   /**
    * The scroll viewport's height, and where each card sits in the content — both from layout.
    *

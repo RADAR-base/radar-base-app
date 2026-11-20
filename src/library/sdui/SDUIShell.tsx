@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  InteractionManager,
   StyleSheet,
   Text,
   useColorScheme,
@@ -642,14 +641,14 @@ function TabPager({
   // background (mounted but hidden at opacity 0). The *first* switch to each is then an instant
   // cross-fade between already-rendered, settled pages — rather than fading over a page whose cards
   // and async task data are still assembling, which is what made the first visit stutter. Deferred
-  // via InteractionManager so it never delays the initial paint.
+  // until the app is idle so it never delays the initial paint.
   useEffect(() => {
-    const handle = InteractionManager.runAfterInteractions(() => {
+    const handle = requestIdleCallback(() => {
       setMounted((prev) =>
         prev.length >= count ? prev : Array.from({ length: count }, (_, i) => i),
       );
     });
-    return () => handle.cancel();
+    return () => cancelIdleCallback(handle);
   }, [count]);
 
   return (

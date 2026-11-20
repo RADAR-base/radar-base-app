@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BackHandler, PanResponder, useWindowDimensions } from 'react-native';
+import { BackHandler, PanResponder, useWindowDimensions, type GestureResponderHandlers } from 'react-native';
 import { runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 /** How close to the left edge (px) a touch must begin to count as a back-swipe. */
@@ -19,7 +19,16 @@ const EDGE_WIDTH = 28;
  * a threshold (or on a fast fling), dismisses it — otherwise it snaps back. The gesture only claims
  * touches that start at the edge and move horizontally, so page content (buttons, scroll) is untouched.
  */
-export function useSlideOverlay(duration = 250, onClosed?: () => void) {
+export interface SlideOverlay {
+  visible: boolean;
+  open: () => void;
+  close: () => void;
+  baseStyle: ReturnType<typeof useAnimatedStyle>;
+  overlayStyle: ReturnType<typeof useAnimatedStyle>;
+  panHandlers: GestureResponderHandlers;
+}
+
+export function useSlideOverlay(duration = 250, onClosed?: () => void): SlideOverlay {
   const { width } = useWindowDimensions();
   const [visible, setVisible] = useState(false);
   const x = useSharedValue(width);
