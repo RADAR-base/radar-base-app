@@ -67,6 +67,7 @@
         ]
       },
 
+      { "id": "card_contribution", "type": "CalendarContributionCardNode", "devices": ["Phone", "Watch"], "placeholder": "random" },
       {
         "id": "section_what_we_do",
         "type": "SectionNode",
