@@ -8,7 +8,16 @@ import { StatCardNode } from './card/StatCardNode';
 import { TaskCardNode } from './card/TaskCardNode';
 import { ToDoStatusNode } from './card/ToDoStatusNode';
 import { DataWheelCardNode } from './card/DataWheelCardNode';
+import { OnDemandCardNode } from './card/OnDemandCardNode';
 import { CalendarContributionCardNode } from './card/CalendarContributionCardNode';
+import { DevicesCardNode } from './card/DevicesCardNode';
+import { StudyInfoCardNode } from './card/StudyInfoCardNode';
+import { DataRangeNode } from './DataRangeNode';
+import { GoalProgressCardNode } from './card/GoalProgressCardNode';
+import { TrendCardNode } from './card/TrendCardNode';
+import { BarCardNode } from './card/BarCardNode';
+import { TextCardNode } from './card/TextCardNode';
+import { OnDemandTaskListNode } from './section/OnDemandTaskListNode';
 import { StreakCardNode } from './card/StreakCardNode';
 import { BarChartCardNode } from './card/BarChartCardNode';
 import { ArcDataCardNode } from './card/ArcDataCardNode';
@@ -63,7 +72,16 @@ export function registerBuiltInNodes(): void {
   registry.register('SurveyTaskListNode', SurveyTaskListNode);
   registry.register('QuestionnaireScreenNode', QuestionnaireScreenNode);
   registry.register('DataWheelCardNode', DataWheelCardNode);
+  registry.register('OnDemandCardNode', OnDemandCardNode);
   registry.register('CalendarContributionCardNode', CalendarContributionCardNode);
+  registry.register('DevicesCardNode', DevicesCardNode);
+  registry.register('StudyInfoCardNode', StudyInfoCardNode);
+  registry.register('DataRangeNode', DataRangeNode);
+  registry.register('GoalProgressCardNode', GoalProgressCardNode);
+  registry.register('TrendCardNode', TrendCardNode);
+  registry.register('BarCardNode', BarCardNode);
+  registry.register('TextCardNode', TextCardNode);
+  registry.register('OnDemandTaskListNode', OnDemandTaskListNode);
   registry.register('StreakCardNode', StreakCardNode);
   registry.register('BarChartCardNode', BarChartCardNode);
   registry.register('ArcDataCardNode', ArcDataCardNode);
@@ -84,7 +102,16 @@ export {
   TaskCardNode,
   ToDoStatusNode,
   DataWheelCardNode,
+  OnDemandCardNode,
   CalendarContributionCardNode,
+  DevicesCardNode,
+  StudyInfoCardNode,
+  DataRangeNode,
+  GoalProgressCardNode,
+  TrendCardNode,
+  BarCardNode,
+  TextCardNode,
+  OnDemandTaskListNode,
   StreakCardNode,
   BarChartCardNode,
   ArcDataCardNode,
