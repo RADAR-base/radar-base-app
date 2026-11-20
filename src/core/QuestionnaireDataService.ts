@@ -13,7 +13,7 @@ import type {
 } from '../types';
 import { EVENTS } from './EventBus';
 import { SchemaType } from './pipeline';
-import { repairUtf8 } from './utf8';
+import { repairUtf8, repairUtf8Deep } from './utf8';
 
 const STORAGE_KEY = '@radarbase/questionnaire_definitions';
 const DEFAULT_QUESTIONNAIRE_TYPE = '_armt';
@@ -48,6 +48,9 @@ async function retryWithBackoff<T>(
 
 export class DefaultQuestionnaireDataService implements QuestionnaireDataService {
   private definitions: Map<string, Question[]> = new Map();
+  /** Kept apart from `definitions` so sign-out's `clear()` doesn't lose them. */
+  private bundled = new Map<string, Question[]>();
+  private localOnly = new Set<string>();
   /** Whether the on-disk cache has been read. `definitions.size` can't say: bundled entries fill it too. */
   private cacheRestored = false;
   private fetchStrategy: FetchStrategy = 'appserver';
@@ -66,7 +69,11 @@ export class DefaultQuestionnaireDataService implements QuestionnaireDataService
     private readonly remoteConfig: RemoteConfigService,
   ) { }
 
-  async loadDefinitions(protocol: ProtocolConfig, language = 'en'): Promise<void> {
+  async loadDefinitions(
+    protocol: ProtocolConfig,
+    language = 'en',
+    options?: { refetch?: boolean },
+  ): Promise<void> {
     // Kept so `refresh()` can re-run this without the caller having to hold the protocol itself —
     // the sync button is pressed from a header that knows nothing about protocols.
     this.lastProtocol = protocol;
@@ -82,7 +89,7 @@ export class DefaultQuestionnaireDataService implements QuestionnaireDataService
       if (!assessment.questionnaire?.repository) continue;
       // Already held is already good enough on a normal load — the definitions rarely change and a
       // refetch per launch would cost a request each. `refresh()` is the way to say otherwise.
-      if (!this.refreshing && this.definitions.has(assessment.name)) continue;
+      if (!this.refreshing && !options?.refetch && this.definitions.has(assessment.name)) continue;
 
       try {
         const questions = await retryWithBackoff(() =>
@@ -128,8 +135,11 @@ export class DefaultQuestionnaireDataService implements QuestionnaireDataService
     }
   }
 
-  registerBundled(assessmentName: string, questions: Question[]): void {
-    this.definitions.set(assessmentName, formatQuestionHeaders(questions));
+  registerBundled(assessmentName: string, questions: Question[], options?: { localOnly?: boolean }): void {
+    const formatted = formatQuestionHeaders(questions);
+    this.definitions.set(assessmentName, formatted);
+    this.bundled.set(assessmentName, formatted);
+    if (options?.localOnly) this.localOnly.add(assessmentName);
   }
 
   /**
@@ -155,10 +165,15 @@ export class DefaultQuestionnaireDataService implements QuestionnaireDataService
   async getQuestions(assessmentName: string): Promise<Question[]> {
     // Not held yet: the cache may still have it.
     if (!this.definitions.has(assessmentName)) await this.restoreCachedDefinitions();
-    return this.definitions.get(assessmentName) ?? [];
+    return this.definitions.get(assessmentName) ?? this.bundled.get(assessmentName) ?? [];
   }
 
   async submitResult(result: QuestionnaireResult): Promise<void> {
+    if (this.localOnly.has(result.assessmentName)) {
+      this.logger.log(`Demo questionnaire not uploaded: ${result.assessmentName}`, result.answers);
+      this.bus.emit(EVENTS.QUESTIONNAIRE_COMPLETED, result);
+      return;
+    }
     await this.pipeline.submit(SchemaType.ASSESSMENT, {
       task: { name: result.assessmentName, timestamp: result.taskTimestamp },
       data: {
