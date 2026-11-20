@@ -12,7 +12,7 @@ import { richLabel } from './richLabel';
 import {
   INDICATOR_BORDER,
   INDICATOR_SIZE,
-  ON_ACCENT,
+  onAccentColor,
   OPTION_RADIUS,
   PRESSED_OPACITY,
   RING_ALPHA,
@@ -121,6 +121,7 @@ function RadioOption({
   // throws. Plain strings close over into the worklet fine.
   const ringClear = withAlpha(accentColor, 0);
   const ringVisible = withAlpha(accentColor, RING_ALPHA);
+  const onAccent = onAccentColor(accentColor);
   const ringStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(progress.value, [0, 1], [ringClear, ringVisible]),
   }));
@@ -128,16 +129,16 @@ function RadioOption({
     backgroundColor: interpolateColor(progress.value, [0, 1], [surfaceColor, accentColor]),
   }));
   const labelStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(progress.value, [0, 1], [textColor, ON_ACCENT]),
+    color: interpolateColor(progress.value, [0, 1], [textColor, onAccent]),
   }));
   const indicatorStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(progress.value, [0, 1], [textColor, ON_ACCENT]),
+    borderColor: interpolateColor(progress.value, [0, 1], [textColor, onAccent]),
   }));
   // Kept mounted and scaled from nothing, so it grows into place instead of appearing whole.
   const dotStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
     transform: [{ scale: progress.value }],
-    backgroundColor: ON_ACCENT,
+    backgroundColor: onAccent,
   }));
 
   return (

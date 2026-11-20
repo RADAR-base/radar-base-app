@@ -11,7 +11,7 @@ import Animated, {
 import Svg, { Line, Path } from 'react-native-svg';
 
 import type { QuestionRange, SelectChoice } from '../../../../types';
-import { questionScale } from './questionScale';
+import { questionScale, tickIndices } from './questionScale';
 import { richLabel } from './richLabel';
 import { useStepHaptics } from '../../useStepHaptics';
 import { DragHint } from './DragHint';
@@ -460,7 +460,7 @@ export function ArcSliderInput({
         {radius > 0 ? (
           <Animated.View style={[styles.ticksLayer, ticksStyle]} pointerEvents="none">
             <Svg width={width} height={height}>
-              {Array.from({ length: steps }, (_, i) => {
+              {tickIndices(values, radius * ARC_SWEEP * DEG).map((i) => {
                 const t = steps > 1 ? i / (steps - 1) : 0;
                 const angle = (ARC_START - t * ARC_SWEEP) * DEG;
                 // Round caps hang half a stroke width past each end, so the line is drawn one stroke
