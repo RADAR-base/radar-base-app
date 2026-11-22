@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
-  interpolateColor,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -31,9 +30,6 @@ import type { NodeProps } from '../../types';
 
 type ColorTokens = ReturnType<typeof getColorTokens>;
 
-/** A card whose ring colour animates; `Pressable`'s render-prop style can't carry an animated style. */
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 /** Opacity for a type's badge fill — derived from its `iconColor`, so one color drives both (like
  *  `TaskCardNode`'s `TASK_TINT`), and the tint adapts to a light/dark card background for free. */
 const BADGE_TINT = 0.15;
@@ -56,9 +52,11 @@ const TYPE_STYLES: Record<
   info: { iconColor: notificationColors.info, Icon: InfoIcon, w: 22, h: 22 },
 };
 
-const UNREAD_BORDER = notificationColors.unreadRing;
-/** Resolved here, not in the worklet: `withAlpha` is JS and can't be called on the UI thread. */
-const UNREAD_BORDER_CLEAR = withAlpha(UNREAD_BORDER, 0);
+/** The unread dot, and the gap between it and its card (Figma "Notification row"). */
+const UNREAD_DOT_SIZE = 8;
+const UNREAD_DOT_GAP = 16;
+/** Everything left of a card, so the stack's peeking cards line up under it. */
+const DOT_SLOT = UNREAD_DOT_SIZE + UNREAD_DOT_GAP;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -102,12 +100,14 @@ const MARK_ALL_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
 /**
  * Notifications list — the Figma Notifications page (node 3546:10082). Groups notifications into day
  * sections (Today first, then dated sections newest→oldest, newest card at the top of each) and
- * renders each as a `NotificationCard` (type icon + time/title/description + arrow button). Unread
- * cards get a coral ring. Data comes from `useNotifications` (demo data for now; see that hook).
+ * renders each as a `NotificationCard` (type icon + time/title/description). Unread ones get a dot
+ * to the left of the card and a bold title. Data comes from `useNotifications`.
  */
 export function NotificationListNode({ context }: NodeProps) {
   const { notifications, markRead, markAllRead } = useNotifications();
   const tokens = getColorTokens(context.colorScheme ?? 'light', context.theme.brandColors);
+  // "Mark all as read" in the study's brand colour, navy by default.
+  const ink = context.theme.brandColors?.brand ?? tokens.button.background;
   const sections = useMemo(() => groupByDay(notifications), [notifications]);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -149,9 +149,7 @@ export function NotificationListNode({ context }: NodeProps) {
                 hitSlop={MARK_ALL_HIT_SLOP}
                 style={({ pressed }) => [pressed && styles.cardPressed]}
               >
-                <Text style={[styles.markAllLabel, { color: tokens.text.primary }]}>
-                  Mark all as read
-                </Text>
+                <Text style={[styles.markAllLabel, { color: ink }]}>Mark all as read</Text>
               </Pressable>
             ) : null}
           </View>
@@ -183,18 +181,20 @@ export function NotificationListNode({ context }: NodeProps) {
 /**
  * The card's face, without the press behaviour around it.
  *
- * Split out because a collapsed stack shows exactly this — its newest notification — and only the
- * control on the right differs: a single card's arrow opens the notification, a group's slot carries
- * the count instead. Drawing the two separately is how they drift apart.
+ * Split out because a collapsed stack shows exactly this — its newest notification — plus a count on
+ * the right. Drawing the two separately is how they drift apart.
  */
 function CardFace({
   notification,
   tokens,
+  unread,
   count,
 }: {
   notification: AppNotification;
   tokens: ColorTokens;
-  /** How many notifications this face stands for. Omitted, or 1, draws the plain open arrow. */
+  /** Bold title while unread, regular once read. */
+  unread: boolean;
+  /** How many notifications this face stands for. Omitted, or 1, draws no count. */
   count?: number;
 }) {
   const t = TYPE_STYLES[notification.type];
@@ -211,7 +211,10 @@ function CardFace({
           {timeLabel(notification.timestamp)}
         </Text>
         <View style={styles.textBlock}>
-          <Text style={[styles.title, { color: tokens.text.primary }]} numberOfLines={2}>
+          <Text
+            style={[styles.title, !unread && styles.titleRead, { color: tokens.text.primary }]}
+            numberOfLines={2}
+          >
             {notification.title}
           </Text>
           <Text
@@ -223,58 +226,48 @@ function CardFace({
         </View>
       </View>
 
-      {/* The same slot, saying a different thing. A lone card offers its arrow, into the
-          notification; a group puts the count there instead, because the card is standing in for
-          several and how many is the first thing worth knowing about it. Opening the group is the
-          row beneath, where it can say so in words. */}
+      {/* A group carries its count, since how many the card stands for is the first thing worth
+          knowing about it. Opening the group is the row beneath, where it can say so in words. */}
       {isStack ? (
         <View style={[styles.countBadge, { backgroundColor: tokens.background.secondary }]}>
           <Text style={styles.countText}>{count}</Text>
         </View>
-      ) : (
-        <View style={[styles.arrowButton, { backgroundColor: tokens.card.stats.openBadge }]}>
-          <ArrowRightIcon width={12} height={12} color={tokens.card.stats.openIcon} />
-        </View>
-      )}
+      ) : null}
     </>
   );
 }
 
 /**
- * How long a card's unread ring takes to fade, and how far apart the cards do it.
- *
- * "Mark all as read" clears every ring at once, and switching them all off on the same frame reads as
- * a glitch rather than as something the button did. Staggering them turns it into a sweep down the
- * list, which is slow enough to see and short enough not to be waited on.
+ * How long an unread dot takes to fade, and how far apart the dots do it, so "Mark all as read"
+ * sweeps down the list instead of switching every dot off on the same frame.
  */
-const RING_FADE_MS = 240;
-const RING_STAGGER_MS = 45;
+const DOT_FADE_MS = 240;
+const DOT_STAGGER_MS = 45;
 /** Past this the tail of a long list would still be fading well after the press. */
-const RING_STAGGER_MAX = 6;
+const DOT_STAGGER_MAX = 6;
 
-/**
- * The card's unread ring, as an animated border colour.
- *
- * Interpolated between the ring colour at zero alpha and at full, rather than from `'transparent'` —
- * that is `rgba(0,0,0,0)`, so a colour interpolation would drag the ring through grey on its way out
- * instead of simply fading.
- */
-function useUnreadRing(unread: boolean, index: number) {
+/** The unread dot's opacity. Only the fade out is staggered; a dot appearing shows at once. */
+function useUnreadDot(unread: boolean, index: number) {
   const progress = useSharedValue(unread ? 1 : 0);
 
   useEffect(() => {
-    const delay = Math.min(index, RING_STAGGER_MAX) * RING_STAGGER_MS;
+    const delay = Math.min(index, DOT_STAGGER_MAX) * DOT_STAGGER_MS;
     progress.value = withDelay(
-      // Only the fade *out* is staggered. A ring appearing is one card reacting to its own state, and
-      // holding that back would just make the list feel slow.
       unread ? 0 : delay,
-      withTiming(unread ? 1 : 0, { duration: RING_FADE_MS }),
+      withTiming(unread ? 1 : 0, { duration: DOT_FADE_MS }),
     );
   }, [unread, index, progress]);
 
-  return useAnimatedStyle(() => ({
-    borderColor: interpolateColor(progress.value, [0, 1], [UNREAD_BORDER_CLEAR, UNREAD_BORDER]),
-  }));
+  return useAnimatedStyle(() => ({ opacity: progress.value }));
+}
+
+/**
+ * The dot's slot, kept on read rows too so every card stays the same width. Red, like the dot on the
+ * header's bell, so the two read as the same signal.
+ */
+function UnreadDot({ unread, index, tokens }: { unread: boolean; index: number; tokens: ColorTokens }) {
+  const style = useUnreadDot(unread, index);
+  return <Animated.View style={[styles.dot, { backgroundColor: tokens.header.redBubble }, style]} />;
 }
 
 function NotificationCard({
@@ -286,30 +279,28 @@ function NotificationCard({
   notification: AppNotification;
   tokens: ColorTokens;
   onPress: () => void;
-  /** Position in the day, so the ring's fade can be staggered — see `useUnreadRing`. */
+  /** Position in the day, so the dot's fade can be staggered — see `useUnreadDot`. */
   index?: number;
 }) {
-  // A constant 4px border keeps read↔unread the same size; only its colour changes.
-  const ring = useUnreadRing(!notification.read, index);
-  const [pressed, setPressed] = useState(false);
-
+  const unread = !notification.read;
   return (
-    <AnimatedPressable
-      accessibilityRole="button"
-      onPress={onPress}
-      // Held in state rather than taken from `Pressable`'s render prop: an animated component needs a
-      // style array it can read, and a function style is not one.
-      onPressIn={() => setPressed(true)}
-      onPressOut={() => setPressed(false)}
-      style={[
-        styles.card,
-        { backgroundColor: tokens.card.background },
-        ring,
-        pressed && styles.cardPressed,
-      ]}
-    >
-      <CardFace notification={notification} tokens={tokens} />
-    </AnimatedPressable>
+    <View style={styles.row}>
+      <UnreadDot unread={unread} index={index} tokens={tokens} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          unread ? `Unread. ${notification.title}. ${notification.description}` : undefined
+        }
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.card,
+          { backgroundColor: tokens.card.background },
+          pressed && styles.cardPressed,
+        ]}
+      >
+        <CardFace notification={notification} tokens={tokens} unread={unread} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -334,7 +325,7 @@ function NotificationStack({
   items: AppNotification[];
   tokens: ColorTokens;
   onPress: (n: AppNotification) => void;
-  /** Position in the day, so the ring's fade can be staggered — see `useUnreadRing`. */
+  /** Position in the day, so the dot's fade can be staggered — see `useUnreadDot`. */
   index?: number;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -342,9 +333,8 @@ function NotificationStack({
   const rest = items.slice(1);
   // Any unread among them marks the whole stack, or a card would go unnoticed under a read one.
   const anyUnread = items.some((n) => !n.read);
-  // Closed, the ring speaks for the whole pile; open, only for the card it is on.
-  const ring = useUnreadRing(expanded ? !newest.read : anyUnread, index);
-  const [pressed, setPressed] = useState(false);
+  // Closed, the dot speaks for the whole pile; open, only for the card it is beside.
+  const unread = expanded ? !newest.read : anyUnread;
 
   /**
    * How far open the group is, 0 to 1 — the pile, the reveal and the chevron all read from it.
@@ -405,7 +395,7 @@ function NotificationStack({
                 styles.peek,
                 {
                   backgroundColor: tokens.card.background,
-                  left: STACK_PEEK_INSET * depth,
+                  left: DOT_SLOT + STACK_PEEK_INSET * depth,
                   right: STACK_PEEK_INSET * depth,
                   top: STACK_PEEK_OFFSET * depth,
                   bottom: STACK_PEEK_OFFSET * (STACK_PEEK_DEPTH - depth),
@@ -417,32 +407,31 @@ function NotificationStack({
         })}
 
         {/* Closed, this card stands for the group and opening it is all its press does. Open, it is
-            simply the newest notification again — arrow and all — or it would be the one card in the
-            list you could never reach a second time. */}
-        <AnimatedPressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            expanded ? newest.title : `${newest.title}, ${items.length} notifications`
-          }
-          accessibilityState={{ expanded }}
-          onPress={() => (expanded ? onPress(newest) : setExpanded(true))}
-          // Held in state rather than taken from `Pressable`'s render prop: an animated component
-          // needs a style array it can read, and a function style is not one.
-          onPressIn={() => setPressed(true)}
-          onPressOut={() => setPressed(false)}
-          style={[
-            styles.card,
-            { backgroundColor: tokens.card.background },
-            ring,
-            pressed && styles.cardPressed,
-          ]}
-        >
-          <CardFace
-            notification={newest}
-            tokens={tokens}
-            count={expanded ? undefined : items.length}
-          />
-        </AnimatedPressable>
+            simply the newest notification again, or it would be the one card in the list you could
+            never reach a second time. */}
+        <View style={styles.row}>
+          <UnreadDot unread={unread} index={index} tokens={tokens} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${unread ? 'Unread. ' : ''}${newest.title}${
+              expanded ? '' : `, ${items.length} notifications`
+            }`}
+            accessibilityState={{ expanded }}
+            onPress={() => (expanded ? onPress(newest) : setExpanded(true))}
+            style={({ pressed }) => [
+              styles.card,
+              { backgroundColor: tokens.card.background },
+              pressed && styles.cardPressed,
+            ]}
+          >
+            <CardFace
+              notification={newest}
+              tokens={tokens}
+              unread={unread}
+              count={expanded ? undefined : items.length}
+            />
+          </Pressable>
+        </View>
 
         {/* Holds the room the peeking cards need, and gives it back as they go. In flow, so the
             group takes its real height and the next card in the day sits clear of the pile. */}
@@ -586,14 +575,25 @@ const styles = StyleSheet.create({
     letterSpacing: tracking.bold,
     includeFontPadding: false,
   },
-  card: {
+  /** The unread dot's slot, then the card. */
+  row: {
     width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: UNREAD_DOT_GAP,
+  },
+  dot: {
+    width: UNREAD_DOT_SIZE,
+    height: UNREAD_DOT_SIZE,
+    borderRadius: UNREAD_DOT_SIZE / 2,
+  },
+  card: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: layoutTokens.cardPadding,
     padding: layoutTokens.cardPadding,
     borderRadius: CARD_RADIUS,
-    borderWidth: 4,
     ...cardShadow,
   },
   cardPressed: {
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
     borderRadius: CARD_RADIUS,
     ...cardShadow,
   },
-  /** The count, in the slot a lone card gives its arrow — same 26pt disc, so the row never reflows. */
+  /** A group's count, on the navy disc the design draws. */
   countBadge: {
     width: 26,
     height: 26,
@@ -724,19 +724,17 @@ const styles = StyleSheet.create({
     letterSpacing: tracking.bold,
     includeFontPadding: false,
   },
+  titleRead: {
+    fontFamily: fontFamily.regular,
+    fontWeight: '400',
+    letterSpacing: tracking.regular,
+  },
   description: {
     fontSize: 12,
     lineHeight: 16,
     fontFamily: fontFamily.regular,
     letterSpacing: tracking.regular,
     includeFontPadding: false,
-  },
-  arrowButton: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   empty: {
     paddingVertical: 32,
