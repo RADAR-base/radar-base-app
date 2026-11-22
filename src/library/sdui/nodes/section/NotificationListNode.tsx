@@ -271,6 +271,17 @@ function UnreadDot({ unread, index, tokens }: { unread: boolean; index: number; 
   return <Animated.View style={[styles.dot, { backgroundColor: tokens.header.redBubble }, style]} />;
 }
 
+/** The card's shadow, on unread cards only. Fades with the dot, so read cards settle flat. */
+function UnreadShadow({ unread, index, tokens }: { unread: boolean; index: number; tokens: ColorTokens }) {
+  const style = useUnreadDot(unread, index);
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.shadow, { backgroundColor: tokens.card.background }, style]}
+    />
+  );
+}
+
 function NotificationCard({
   notification,
   tokens,
@@ -299,6 +310,7 @@ function NotificationCard({
           pressed && styles.cardPressed,
         ]}
       >
+        <UnreadShadow unread={unread} index={index} tokens={tokens} />
         <CardFace notification={notification} tokens={tokens} unread={unread} />
       </Pressable>
     </View>
@@ -412,7 +424,9 @@ function NotificationStack({
                 },
                 peekStyle,
               ]}
-            />
+            >
+              <UnreadShadow unread={anyUnread} index={index} tokens={tokens} />
+            </Animated.View>
           );
         })}
 
@@ -434,6 +448,7 @@ function NotificationStack({
               pressed && styles.cardPressed,
             ]}
           >
+            <UnreadShadow unread={unread} index={index} tokens={tokens} />
             <CardFace
               notification={newest}
               tokens={tokens}
@@ -612,6 +627,15 @@ const styles = StyleSheet.create({
     gap: layoutTokens.cardPadding,
     padding: layoutTokens.cardPadding,
     borderRadius: CARD_RADIUS,
+  },
+  /** Behind the card's content, in the card's fill, so only its shadow shows. */
+  shadow: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: CARD_RADIUS,
     ...cardShadow,
   },
   cardPressed: {
@@ -681,13 +705,12 @@ const styles = StyleSheet.create({
    * One card peeking out from under the front one.
    *
    * Given `top` and `bottom` rather than a height, so it stretches to wherever the front card ends
-   * without anything having to measure it. It carries the card's fill, corner and shadow but none of
-   * its content — the pile says how many there are, and the count says it exactly.
+   * without anything having to measure it. It carries the card's fill, corner and (while unread) shadow
+   * but none of its content — the pile says how many there are, and the count says it exactly.
    */
   peek: {
     position: 'absolute',
     borderRadius: CARD_RADIUS,
-    ...cardShadow,
   },
   /** A group's count, on the navy disc the design draws. */
   countBadge: {
