@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -343,11 +344,20 @@ function NotificationStack({
    * under a pile that has already gone is the specific thing that makes an accordion feel loose.
    */
   const progress = useSharedValue(0);
+  /**
+   * Fully open. The cards then take their natural height instead of the measured one, so the group
+   * always fits them all and the page's scroll height catches up, even if the measurement was stale.
+   */
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
-    progress.value = withTiming(expanded ? 1 : 0, {
-      duration: EXPAND_MS,
-      easing: Easing.out(Easing.cubic),
-    });
+    if (!expanded) setSettled(false);
+    progress.value = withTiming(
+      expanded ? 1 : 0,
+      { duration: EXPAND_MS, easing: Easing.out(Easing.cubic) },
+      (finished) => {
+        if (finished && expanded) runOnJS(setSettled)(true);
+      },
+    );
   }, [expanded, progress]);
 
   /**
@@ -438,7 +448,12 @@ function NotificationStack({
         <Animated.View style={spacerStyle} />
       </View>
 
-      <Animated.View style={[styles.reveal, revealStyle]}>
+      {/* Keyed, so switching to the natural height mounts a fresh view rather than one still holding
+          the last animated height. */}
+      <Animated.View
+        key={settled ? 'open' : 'moving'}
+        style={settled ? [styles.reveal, styles.revealOpen] : [styles.reveal, revealStyle]}
+      >
         <View onLayout={(e) => setRevealHeight(e.nativeEvent.layout.height)} style={styles.revealInner}>
           {rest.map((n, i) => (
             <NotificationCard
@@ -631,6 +646,10 @@ const styles = StyleSheet.create({
     // edge, which left a hard vertical line down each card. The bottom edge is handled differently —
     // it is the animated height, so it takes padding on the inside instead; see `revealInner`.
     marginHorizontal: -cardShadowBleed,
+  },
+  /** Fully open: natural height, with the shadow room taken back out as in `revealStyle`. */
+  revealOpen: {
+    marginBottom: -cardShadowBleed,
   },
   /**
    * The measured content. Carries the gap above itself, so that spacing is part of the height that
