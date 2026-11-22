@@ -361,11 +361,11 @@ function NotificationStack({
   }, [expanded, progress]);
 
   /**
-   * The natural height of the cards below the front one, measured once.
+   * The natural height of the cards below the front one.
    *
-   * A height has to be a number for it to animate, and the content's own is only known after it has
-   * been laid out. It is measured on the inner view, which is never the clipped one — so it reports
-   * its full height whatever the container around it has been animated down to.
+   * A height has to be a number for it to animate. While animating, the inner view is absolutely
+   * positioned (`revealMeasure`), so the 0-high container can't squash it and it reports its full
+   * height.
    */
   const [revealHeight, setRevealHeight] = useState(0);
 
@@ -454,7 +454,10 @@ function NotificationStack({
         key={settled ? 'open' : 'moving'}
         style={settled ? [styles.reveal, styles.revealOpen] : [styles.reveal, revealStyle]}
       >
-        <View onLayout={(e) => setRevealHeight(e.nativeEvent.layout.height)} style={styles.revealInner}>
+        <View
+          onLayout={(e) => setRevealHeight(e.nativeEvent.layout.height)}
+          style={[styles.revealInner, !settled && styles.revealMeasure]}
+        >
           {rest.map((n, i) => (
             <NotificationCard
               key={n.id}
@@ -650,6 +653,13 @@ const styles = StyleSheet.create({
   /** Fully open: natural height, with the shadow room taken back out as in `revealStyle`. */
   revealOpen: {
     marginBottom: -cardShadowBleed,
+  },
+  /** Out of flow while the height animates, so the clip doesn't shrink what is being measured. */
+  revealMeasure: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
   },
   /**
    * The measured content. Carries the gap above itself, so that spacing is part of the height that
