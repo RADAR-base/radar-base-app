@@ -71,6 +71,7 @@ export function OnDemandCardNode({ node, context }: NodeProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
+        !showDescription && styles.compact,
         { backgroundColor: tokens.background },
         pressed && styles.pressed,
       ]}
@@ -100,6 +101,12 @@ const styles = StyleSheet.create({
     borderRadius: layoutTokens.radiusCard,
     gap: layoutTokens.gap,
     ...cardShadow,
+  },
+  /** Without its description it fills one small grid cell, level with a small stat card. */
+  compact: {
+    minHeight: layoutTokens.cardHeightSmall,
+    justifyContent: 'space-between',
+    gap: 4,
   },
   pressed: {
     transform: [{ scale: 0.98 }],
