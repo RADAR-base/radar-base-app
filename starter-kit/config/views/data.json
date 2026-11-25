@@ -9,7 +9,7 @@
       {
         "id": "data_range",
         "type": "DataRangeNode",
-        "defaultRange": "week"
+        "defaultRange": "day"
       },
       {
         "id": "data_small_cards",
@@ -19,436 +19,153 @@
           {
             "id": "goal_steps_small",
             "type": "GoalProgressCardNode",
+            "showOpenButton": false,
             "title": "Steps",
             "unit": "steps",
-            "viewPath": "views/coming-soon.json",
-            "value": {
-              "day": 6240,
-              "week": 52300,
-              "month": 214000
-            },
+            "info": "The steps your phone and your watch or ring counted. A step counted by both is only counted once. The bar shows how close you are to your goal.",
             "target": {
               "day": 10000,
               "week": 70000,
               "month": 300000
             },
-            "size": "small"
+            "size": "small",
+            "value": {
+              "day": 6240,
+              "week": 52300,
+              "month": 214000
+            }
           },
           {
             "id": "trend_resting_hr_small",
             "type": "TrendCardNode",
-            "title": "Resting heart rate",
-            "unit": "bpm",
-            "viewPath": "views/coming-soon.json",
-            "values": {
-              "day": [
-                61,
-                59,
-                58,
-                60,
-                62,
-                58,
-                5,
-                7,
-                59,
-                61,
-                56,
-                58,
-                58
-              ],
-              "week": [
-                60,
-                57,
-                59,
-                61,
-                56,
-                58,
-                58
-              ],
-              "month": [
-                59,
-                60,
-                58,
-                58
-              ]
-            },
-            "size": "small"
-          },
-          {
-            "id": "wheel_sleep",
-            "type": "DataWheelCardNode",
-            "size": "small",
-            "title": "Sleep",
             "showOpenButton": false,
-            "stages": [
-              {
-                "stage": "light",
-                "minutes": 25
-              },
-              {
-                "stage": "rem",
-                "minutes": 300
-              },
-              {
-                "stage": "deep",
-                "minutes": 50
-              },
-              {
-                "stage": "awake",
-                "minutes": 10
-              },
-              {
-                "stage": "light",
-                "minutes": 100
-              },
-              {
-                "stage": "awake",
-                "minutes": 10
-              }
-            ]
+            "title": "Heart rate",
+            "unit": "bpm",
+            "info": "Day shows your heart rate through today, hour by hour. Week and Month show your resting heart rate, measured by your watch or ring while you are still.",
+            "size": "small",
+            "values": {
+              "day": [61, 59, 58, 60, 62, 58, 5, 7, 59, 61, 56, 58, 58],
+              "week": [60, 57, 59, 61, 56, 58, 58],
+              "month": [59, 60, 58, 58]
+            }
           },
           {
             "id": "bars_sleep_small",
             "type": "BarCardNode",
+            "showOpenButton": false,
             "title": "Sleep",
             "valueFormat": "duration",
-            "segments": [
-              {
-                "label": "Deep",
-                "color": "brand"
-              },
-              {
-                "label": "Light",
-                "color": "brandSoft"
-              },
-              {
-                "label": "REM",
-                "color": "accent"
-              },
-              {
-                "label": "Awake",
-                "color": "accentSoft"
-              }
-            ],
+            "info": "Day shows last night, stage by stage, as it happened. Week shows how long you slept each night, and Month each week's average, split into the stages your watch or ring records.",
+            "size": "small",
+            "values": {
+              "day": [
+                [65, 262, 93, 20]
+              ],
+              "week": [
+                [62, 250, 88, 22],
+                [66, 268, 95, 28],
+                [58, 245, 86, 20],
+                [64, 262, 92, 26],
+                [70, 280, 100, 28],
+                [56, 255, 90, 22],
+                [65, 262, 93, 20]
+              ],
+              "month": [
+                [60, 255, 90, 22],
+                [63, 260, 92, 24],
+                [61, 250, 88, 21],
+                [64, 262, 93, 22]
+              ]
+            },
             "periodLabel": {
               "day": "Last night",
               "week": "Last night",
               "month": "Last week, nightly average"
             },
-            "values": {
-              "day": [
-                [
-                  65,
-                  262,
-                  93,
-                  20
-                ]
-              ],
-              "week": [
-                [
-                  62,
-                  250,
-                  88,
-                  22
-                ],
-                [
-                  66,
-                  268,
-                  95,
-                  28
-                ],
-                [
-                  58,
-                  245,
-                  86,
-                  20
-                ],
-                [
-                  64,
-                  262,
-                  92,
-                  26
-                ],
-                [
-                  70,
-                  280,
-                  100,
-                  28
-                ],
-                [
-                  56,
-                  255,
-                  90,
-                  22
-                ],
-                [
-                  65,
-                  262,
-                  93,
-                  20
-                ]
-              ],
-              "month": [
-                [
-                  60,
-                  255,
-                  90,
-                  22
-                ],
-                [
-                  63,
-                  260,
-                  92,
-                  24
-                ],
-                [
-                  61,
-                  250,
-                  88,
-                  21
-                ],
-                [
-                  64,
-                  262,
-                  93,
-                  22
-                ]
-              ]
-            },
-            "size": "small"
-          },
-          {
-            "id": "bars_phone_use_small",
-            "type": "BarCardNode",
-            "title": "Phone use",
-            "valueFormat": "duration",
-            "values": {
-              "day": [
-                4,
-                1,
-                1,
-                1,
-                1,
-                1,
-                3,
-                16,
-                12,
-                8,
-                7,
-                11,
-                19,
-                9,
-                5,
-                8,
-                12,
-                15,
-                14,
-                20,
-                37,
-                41,
-                22,
-                8
-              ],
-              "week": [
-                205,
-                180,
-                230,
-                195,
-                240,
-                210,
-                192
-              ],
-              "month": [
-                215,
-                200,
-                190,
-                207
-              ]
-            },
-            "value": {
-              "day": 192,
-              "week": 207,
-              "month": 203
-            },
-            "highlight": {
-              "day": [
-                20,
-                21
-              ]
-            },
-            "size": "small"
+            "segments": [
+              {
+                "label": "Deep",
+                "color": "deep"
+              },
+              {
+                "label": "Light",
+                "color": "light"
+              },
+              {
+                "label": "REM",
+                "color": "rem"
+              },
+              {
+                "label": "Awake",
+                "color": "awake"
+              }
+            ]
           }
         ]
       },
       {
         "id": "goal_steps",
         "type": "GoalProgressCardNode",
+        "showOpenButton": true,
         "title": "Steps",
         "unit": "steps",
-        "viewPath": "views/coming-soon.json",
-        "value": {
-          "day": 10000,
-          "week": 52300,
-          "month": 214000
-        },
+        "info": "The steps your phone and your watch or ring counted. A step counted by both is only counted once. The bar shows how close you are to your goal.",
         "target": {
           "day": 10000,
           "week": 70000,
           "month": 300000
+        },
+        "value": {
+          "day": 10000,
+          "week": 52300,
+          "month": 214000
         }
       },
       {
         "id": "trend_resting_hr",
         "type": "TrendCardNode",
-        "title": "Resting heart rate",
+        "showOpenButton": true,
+        "title": "Heart rate",
         "unit": "bpm",
-        "info": "Your heart rate while you are resting, measured by your watch or ring. The shaded band is your usual range.",
-        "viewPath": "views/coming-soon.json",
+        "info": "Day shows your heart rate through today, hour by hour. Week and Month show your resting heart rate, measured by your watch or ring while you are still. The shaded band is your usual range.",
         "values": {
-          "day": [
-            61,
-            59,
-            58,
-            60,
-            62,
-            58,
-            5,
-            7,
-            59,
-            61,
-            56,
-            58,
-            58
-          ],
-          "week": [
-            60,
-            57,
-            59,
-            61,
-            56,
-            58,
-            58
-          ],
-          "month": [
-            59,
-            60,
-            58,
-            58
-          ]
+          "day": [61, 59, 58, 60, 62, 58, 5, 7, 59, 61, 56, 58, 58],
+          "week": [60, 57, 59, 61, 56, 58, 58],
+          "month": [59, 60, 58, 58]
         },
-        "usualRange": [
-          55,
-          62
-        ]
+        "usualRange": [55, 62]
       },
       {
         "id": "bars_sleep",
         "type": "BarCardNode",
+        "showOpenButton": true,
         "title": "Sleep",
         "valueFormat": "duration",
-        "info": "How long you slept each night, split into the stages your watch or ring records.",
-        "segments": [
-          {
-            "label": "Deep",
-            "color": "brand"
-          },
-          {
-            "label": "Light",
-            "color": "brandSoft"
-          },
-          {
-            "label": "REM",
-            "color": "accent"
-          },
-          {
-            "label": "Awake",
-            "color": "accentSoft"
-          }
-        ],
+        "info": "Day shows last night, stage by stage, as it happened. Week shows how long you slept each night, and Month each week's average, split into the stages your watch or ring records.",
+        "values": {
+          "day": [
+            [65, 262, 93, 20]
+          ],
+          "week": [
+            [62, 250, 88, 22],
+            [66, 268, 95, 28],
+            [58, 245, 86, 20],
+            [64, 262, 92, 26],
+            [70, 280, 100, 28],
+            [56, 255, 90, 22],
+            [65, 262, 93, 20]
+          ],
+          "month": [
+            [60, 255, 90, 22],
+            [63, 260, 92, 24],
+            [61, 250, 88, 21],
+            [64, 262, 93, 22]
+          ]
+        },
         "periodLabel": {
           "day": "Last night",
           "week": "Last night",
           "month": "Last week, nightly average"
-        },
-        "values": {
-          "day": [
-            [
-              65,
-              262,
-              93,
-              20
-            ]
-          ],
-          "week": [
-            [
-              62,
-              250,
-              88,
-              22
-            ],
-            [
-              66,
-              268,
-              95,
-              28
-            ],
-            [
-              58,
-              245,
-              86,
-              20
-            ],
-            [
-              64,
-              262,
-              92,
-              26
-            ],
-            [
-              70,
-              280,
-              100,
-              28
-            ],
-            [
-              56,
-              255,
-              90,
-              22
-            ],
-            [
-              65,
-              262,
-              93,
-              20
-            ]
-          ],
-          "month": [
-            [
-              60,
-              255,
-              90,
-              22
-            ],
-            [
-              63,
-              260,
-              92,
-              24
-            ],
-            [
-              61,
-              250,
-              88,
-              21
-            ],
-            [
-              64,
-              262,
-              93,
-              22
-            ]
-          ]
         },
         "reference": {
           "week": 426,
@@ -458,88 +175,37 @@
           "day": "26 min more than your weekly average",
           "week": "Dashed line: your weekly average",
           "month": "Each bar is a week’s nightly average"
-        }
+        },
+        "segments": [
+          {
+            "label": "Deep",
+            "color": "deep"
+          },
+          {
+            "label": "Light",
+            "color": "light"
+          },
+          {
+            "label": "REM",
+            "color": "rem"
+          },
+          {
+            "label": "Awake",
+            "color": "awake"
+          }
+        ]
       },
       {
         "id": "bars_phone_use",
         "type": "BarCardNode",
+        "showOpenButton": true,
         "title": "Phone use",
         "valueFormat": "duration",
-        "info": "Time your phone's screen was in use, from your phone.",
-        "values": {
-          "day": [
-            4,
-            1,
-            1,
-            1,
-            1,
-            1,
-            3,
-            16,
-            12,
-            8,
-            7,
-            11,
-            19,
-            9,
-            5,
-            8,
-            12,
-            15,
-            14,
-            20,
-            37,
-            41,
-            22,
-            8
-          ],
-          "week": [
-            205,
-            180,
-            230,
-            195,
-            240,
-            210,
-            192
-          ],
-          "month": [
-            215,
-            200,
-            190,
-            207
-          ]
-        },
-        "value": {
-          "day": 192,
-          "week": 207,
-          "month": 203
-        },
-        "summary": {
-          "day": "45 min less than yesterday, mostly 20:00–22:00",
-          "week": "Daily average this week",
-          "month": "Daily average this month"
-        }
+        "info": "How long your phone's screen was in use. Day shows today hour by hour, Week each day and Month each week."
       },
       {
         "id": "devices_card",
         "type": "DevicesCardNode",
-        "devices": [
-          {
-            "name": "Fitbit Charge 6",
-            "type": "band",
-            "battery": 100
-          },
-          {
-            "name": "Oura Ring",
-            "type": "ring",
-            "battery": 80
-          },
-          {
-            "name": "This phone",
-            "type": "phone",
-            "battery": 50
-          }
-        ],
         "available": [
           "Fitbit",
           "Oura",

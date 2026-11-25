@@ -35,6 +35,7 @@ import { TabHeaderContext } from './TabHeaderContext';
 import { TabActiveContext } from './TabActiveContext';
 import { PageHeader } from './PageHeader';
 import { ON_DEMAND_VIEW, onDemandBlueprint } from './nodes/section/OnDemandTaskListNode';
+import { DATA_DETAIL_VIEW, dataDetailBlueprint } from './nodes/card/DataDetail';
 import { NotificationsProvider } from './useNotifications';
 import { TaskInstructionsScreen } from './TaskInstructionsScreen';
 import type { TaskCardType } from './nodes/card/TaskCardNode';
@@ -193,6 +194,11 @@ export function SDUIShell(props: SDUIShellProps) {
         const text = (key: string) => (typeof params?.[key] === 'string' ? (params[key] as string) : '');
         const blueprint = onDemandBlueprint(text('title'), text('description'));
         setSecondaryStack((stack) => [...stack, { viewUrl, blueprint }]);
+        return;
+      }
+      if (viewUrl === DATA_DETAIL_VIEW && !manifest?.secondaryViews?.[viewUrl]) {
+        const title = typeof params?.title === 'string' ? params.title : '';
+        setSecondaryStack((stack) => [...stack, { viewUrl, blueprint: dataDetailBlueprint(title) }]);
         return;
       }
       try {
