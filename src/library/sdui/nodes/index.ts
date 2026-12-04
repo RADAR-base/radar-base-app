@@ -20,25 +20,19 @@ import { TrendCardNode } from './card/TrendCardNode';
 import { BarCardNode } from './card/BarCardNode';
 import { StressLevelCardNode } from './card/StressLevelCardNode';
 import { StreakCardNode } from './card/StreakCardNode';
-import { BarChartCardNode } from './card/BarChartCardNode';
-import { ArcDataCardNode } from './card/ArcDataCardNode';
-import { LineGraphCardNode } from './card/LineGraphCardNode';
 import { CardSectionNode } from './section/CardSectionNode';
 import { TaskListSectionNode } from './section/TaskListSectionNode';
 import { NotificationListNode } from './section/NotificationListNode';
-import { ConnectDevicesMenuNode } from './ConnectDevicesMenuNode';
 import { HeaderNode } from './header/HeaderNode';
 import { InboxItemListCoordinatorNode } from './InboxItemListCoordinatorNode';
 import { InboxItemListNode } from './InboxItemListNode';
 import { NavbarNode } from './navbar/NavbarNode';
 import { QuestionnaireScreenNode } from './QuestionnaireScreenNode';
-import { RelativeActivityTodayNode } from './RelativeActivityTodayNode';
 import { SectionNode } from './SectionNode';
 import { SettingsRowNode } from './SettingsRowNode';
 import { SurveyTaskListNode } from './SurveyTaskListNode';
 import { TextNode } from './TextNode';
 import { ViewNode } from './ViewNode';
-
 import { HealthKitNode } from './HealthKitNode';
 
 /**
@@ -60,12 +54,10 @@ export function registerBuiltInNodes(): void {
   registry.register('NavbarNode', NavbarNode);
   registry.register('TextNode', TextNode);
   registry.register('ActionNode', ActionNode);
-  registry.register('ConnectDevicesMenuNode', ConnectDevicesMenuNode);
   registry.register('SettingsRowNode', SettingsRowNode);
   registry.register('AlertBannerNode', AlertBannerNode);
   registry.register('InboxItemListCoordinatorNode', InboxItemListCoordinatorNode);
   registry.register('InboxItemListNode', InboxItemListNode);
-  registry.register('RelativeActivityTodayNode', RelativeActivityTodayNode);
   registry.register('TaskCardNode', TaskCardNode);
   registry.register('ToDoStatusNode', ToDoStatusNode);
   registry.register('TaskListSectionNode', TaskListSectionNode);
@@ -85,10 +77,6 @@ export function registerBuiltInNodes(): void {
   registry.register('BarCardNode', BarCardNode);
   registry.register('StressLevelCardNode', StressLevelCardNode);
   registry.register('StreakCardNode', StreakCardNode);
-  registry.register('BarChartCardNode', BarChartCardNode);
-  registry.register('ArcDataCardNode', ArcDataCardNode);
-  registry.register('LineGraphCardNode', LineGraphCardNode);
-
   registry.register('NotificationListNode', NotificationListNode);
   registry.register('HealthKitNode', HealthKitNode);
 
@@ -116,24 +104,18 @@ export {
   BarCardNode,
   StressLevelCardNode,
   StreakCardNode,
-  BarChartCardNode,
-  ArcDataCardNode,
-  LineGraphCardNode,
   CardSectionNode,
   TaskListSectionNode,
   NotificationListNode,
-  ConnectDevicesMenuNode,
   HeaderNode,
   InboxItemListCoordinatorNode,
   InboxItemListNode,
   NavbarNode,
   QuestionnaireScreenNode,
-  RelativeActivityTodayNode,
   SectionNode,
   SettingsRowNode,
   SurveyTaskListNode,
   TextNode,
   ViewNode,
-
   HealthKitNode,
 };

@@ -74,8 +74,6 @@ export type { ResolvedSeries, DashboardDataState } from './useDashboardData';
 export type { StatCardType, StatCardSize } from './nodes/card/StatCardNode';
 export type { TaskCardType } from './nodes/card/TaskCardNode';
 export type { DataWheelSize } from './nodes/card/DataWheelCardNode';
-export type { BarChartSize } from './nodes/card/BarChartCardNode';
-export type { LineGraphXAxis } from './nodes/card/LineGraphCardNode';
 
 export {
   registerBuiltInNodes,
@@ -98,23 +96,17 @@ export {
   TrendCardNode,
   BarCardNode,
   StressLevelCardNode,
-  BarChartCardNode,
-  ArcDataCardNode,
-  LineGraphCardNode,
   CardSectionNode,
   TaskListSectionNode,
-  ConnectDevicesMenuNode,
   HeaderNode,
   InboxItemListCoordinatorNode,
   InboxItemListNode,
   NavbarNode,
   QuestionnaireScreenNode,
-  RelativeActivityTodayNode,
   SectionNode,
   SurveyTaskListNode,
   TextNode,
   ViewNode,
-
   HealthKitNode,
 } from './nodes';
 

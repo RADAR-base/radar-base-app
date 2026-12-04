@@ -221,21 +221,15 @@ The full task lifecycle, from schedule to completion:
 | `BarCardNode` | Bars across the period, single or stacked; a sleep timeline under Day (e.g. sleep, phone use) |
 | `StatCardNode` | Engagement stat card (check-in / streak / active days) |
 | `DataWheelCardNode` | Circular progress ring for a wearable metric, or a night's sleep stages |
-| `ArcDataCardNode` | 180° gauge that fills by value |
-| `BarChartCardNode` | Seven-day bar chart with a dashed average line |
-| `LineGraphCardNode` | Time-series line with drag-to-scrub tooltip |
-| `GraphDataNode` | Single-metric chart (`mini` sparkline / `detailed` bar) |
 | **Settings** | |
 | `SettingsRowNode` | Flexible settings row — 4 variants: `value`, `toggle`, `link`, `action` |
 | **Dashboard** | |
 | `HeaderNode` | Dashboard header — logo/avatar, sync/notifications/settings, greeting |
 | `NavbarNode` | Floating bottom tab bar, driven by the manifest's `tabs` |
 | **Other** | |
-| `ConnectDevicesMenuNode` | Wearable / sensor connection status |
 | `AlertBannerNode` | Inline banner (`info` / `warning` / `critical`) |
 | `InboxItemListCoordinatorNode` | Tabbed coordinator across multiple `InboxItemListNode`s |
 | `InboxItemListNode` | Filtered inbox list |
-| `RelativeActivityTodayNode` | Activity progress ring |
 | `NotificationListNode` | AppServer notification list (past/expired only) |
 
 ## Data cards
