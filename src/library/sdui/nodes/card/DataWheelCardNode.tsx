@@ -44,7 +44,7 @@ type WheelState = 'bad' | 'neutral' | 'good';
  * <34% filled → red ("bad"); 34–66% → amber ("neutral"); >66% → green ("good"), per the
  * card's spec. Thresholds are otherwise arbitrary — adjust here if a real wearable metric
  * needs different bands. `reverse` swaps the low/high ends (high → "bad", low → "good") for
- * metrics where "less is better", matching `ArcDataCardNode`'s `reverse`.
+ * metrics where "less is better".
  */
 function stateForPercent(percent: number, reverse: boolean): WheelState {
   const low: WheelState = reverse ? 'good' : 'bad';
@@ -61,7 +61,7 @@ function stateForPercent(percent: number, reverse: boolean): WheelState {
  * fill percentage (see `stateForPercent`) rather than taken as a direct prop, matching
  * the card's actual behavior — it's a status indicator, not a free color choice.
  *
- * Reads its stat via `useDashboardData` (the same resolution `GraphDataNode` uses for
+ * Reads its stat via `useDashboardData` (the same resolution used for
  * wearable-sourced metrics: inline `values`, a `dataSource` API fetch, or synthesized
  * placeholder data), so it can be wired to a real wearable API the same way any other
  * dashboard widget is, instead of only accepting a pre-computed number.

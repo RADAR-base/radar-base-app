@@ -140,7 +140,7 @@ export function StatCardNode({ node, context }: NodeProps) {
   // TODO: resolve `dataType` to a live reading and take *both* the value and the unit from it. The
   // unit belongs to the stream — heart rate is BPM wherever it comes from — so a study should name
   // the data type and get the unit with it, not restate it. `node.unit` is the stand-in until that
-  // source exists (`BarChartCardNode` holds the same placeholder); drop it when this is wired.
+  // source exists; drop it when this is wired.
   const unit = typeof node.unit === 'string' ? node.unit : '';
   const label = typeof node.label === 'string' ? node.label : DEFAULT_LABEL[statsType];
   const showKeepItUp = node.showKeepItUp !== false;

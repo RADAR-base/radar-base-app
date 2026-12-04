@@ -168,7 +168,7 @@ export interface ColorTokens {
     good: string;
   };
   /**
-   * `BarChartCardNode`'s weekly-bar colors (node 2250:2687). The bar and its 25% track are the
+   * Weekly bar colours (Figma 2250:2687). The bar and its 25% track are the
    * accent; the average marker and current-day label are fixed hues.
    */
   barChart: {
@@ -179,7 +179,7 @@ export interface ColorTokens {
     currentDay: string;
   };
   /**
-   * `LineGraphCardNode`'s plot colors (node 3049:792). The line and the gradient beneath it are
+   * Line chart colours (Figma 3049:792). The line and the gradient beneath it are
    * the accent; the drag crosshair/dot are navy. The scrub tooltip reuses `card.hint`.
    */
   graph: {
