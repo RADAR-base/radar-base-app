@@ -246,9 +246,9 @@ The full task lifecycle, from schedule to completion:
 | `title` | The card's title. The empty state is worded from it ("No steps yet today"). |
 | `size` | `"small"` for the square, one-column version, laid out by a `CardSectionNode` with `layout: "grid"`. Large by default. |
 | `info` | Adds an ⓘ beside the title that opens a dialog with this text. Sleep cards also explain each sleep stage. |
-| `showOpenButton` | `true` shows an arrow, in place of the ⓘ, that opens the card's [detail page](#detail-page). Off by default. |
-| `viewPath` | A blueprint for the arrow to open instead of the standard detail page. |
 | `stats` | `true` adds the period's three figures under a large line or bar card's chart: Average / Lowest / Highest for a reading, Average / Most / Least (Longest / Shortest for a duration), or Total / Average / Most with `aggregate: "total"`. |
+| `showOpenButton` | `false` hides the arrow a card with a `viewPath` shows. |
+| `viewPath` | The card's [detail page](#detail-pages): a blueprint its arrow opens. |
 
 ```json
 {
@@ -287,13 +287,9 @@ When a card has nothing for the period (no `values` in the blueprint, or `noData
 - **Large:** "No steps yet today" (or "this week", "this month"), with "It shows here once the app has recorded some" under it.
 - **Small and data wheel:** just the headline, "No steps yet".
 
-### Detail page
+### Detail pages
 
-With `showOpenButton: true`, the arrow opens the built-in `dataDetail` page, titled with the card's title. The page is a placeholder for now. A study can supply its own for every card by mapping it in the manifest, or for one card with `viewPath`:
-
-```json
-"secondaryViews": { "dataDetail": "views/secondary/data-detail.json" }
-```
+A card with a `viewPath` shows an arrow that opens that page, e.g. `"viewPath": "views/secondary/heart.json"`; `showOpenButton: false` hides it. A detail page is an ordinary blueprint: a `DataRangeNode` with `"stepper": true` for the period arrows, then the measure's large cards (with `"stats": true` for their three figures). A card without a `viewPath` has no arrow, and shows its ⓘ instead.
 
 ## Screens (built-in)
 

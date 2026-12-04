@@ -1,4 +1,4 @@
-import { createContext, startTransition, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, createElement, startTransition, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 /** The period data cards show, chosen with the Day / Week / Month filter. */
 export type DataRange = 'day' | 'week' | 'month';
@@ -65,6 +65,25 @@ export function useDataOffset(): number {
 /** Under a page with period arrows, where the period before is worth fetching ahead. */
 export function useBrowsingPeriods(): boolean {
   return useContext(DataOffsetContext) != null;
+}
+
+/** A page's period arrows: how far back it is, and a way to move. */
+export const PeriodStepContext = createContext<{ back: number; setBack: (back: number) => void } | null>(null);
+
+/**
+ * Holds a page's period for its cards and its filter's arrows (a `DataRangeNode` with `stepper: true`).
+ * A new range starts from its current period.
+ */
+export function PeriodStepProvider({ children }: { children: ReactNode }) {
+  const range = useDataRange();
+  const [step, setStep] = useState({ range, back: 0 });
+  const back = step.range === range ? step.back : 0;
+  const value = useMemo(() => ({ back, setBack: (next: number) => setStep({ range, back: Math.min(0, next) }) }), [back, range]);
+  return createElement(
+    PeriodStepContext.Provider,
+    { value },
+    createElement(DataOffsetContext.Provider, { value: back }, children),
+  );
 }
 
 /** The period `offset` back: its first moment, the next period's, and how far its data runs (now, for the current one). */

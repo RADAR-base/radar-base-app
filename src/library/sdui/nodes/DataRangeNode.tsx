@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import {
@@ -10,6 +10,7 @@ import {
 } from '../../../theme/theme';
 import {
   DATA_RANGES,
+  PeriodStepContext,
   isDataRange,
   setDataRange,
   setDefaultDataRange,
@@ -17,6 +18,7 @@ import {
   type DataRange,
 } from '../dataRange';
 import { usePageScroll } from '../PageScrollContext';
+import { PeriodStepper } from './card/PeriodStepper';
 import { navSelected } from '../selectedPill';
 import type { NodeProps } from '../types';
 
@@ -58,7 +60,14 @@ export function DataRangeControl({
     readableTextColor(pillColor, { preferred: brandColors?.brand ?? light.button.background });
   const idleInk = navbar.text.primary;
 
-  const index = Math.max(0, options.indexOf(range));
+  // The tapped period shows at once; the cards catch up just after (see `setDataRange`).
+  const [picked, setPicked] = useState(range);
+  useEffect(() => setPicked(range), [range]);
+  const pick = (option: DataRange) => {
+    setPicked(option);
+    onChange(option);
+  };
+  const index = Math.max(0, options.indexOf(picked));
   // The pill slides between segments rather than jumping, so the change reads as one control.
   const [trackWidth, setTrackWidth] = useState(0);
   const segment = trackWidth > 0 ? (trackWidth - TRACK_PADDING * 2) / options.length : 0;
@@ -81,13 +90,13 @@ export function DataRangeControl({
         />
       )}
       {options.map((option) => {
-        const selected = option === range;
+        const selected = option === picked;
         return (
           <Pressable
             key={option}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            onPress={() => onChange(option)}
+            onPress={() => pick(option)}
             style={styles.segment}
           >
             <Text
@@ -120,15 +129,22 @@ export function DataRangeNode({ node, context }: NodeProps) {
   // Pinned by sliding the control down by exactly as far as the page has scrolled past it. That is
   // worked out from the scroll offset and the control's fixed place in the page, both current on the
   // same frame, so it holds still; measuring it on screen each frame lags a frame and jitters.
+  // `pinned: false` lets it scroll away with the page instead.
+  const pinned = node.pinned !== false;
   const page = usePageScroll();
   /** Where the control rests within the page body. */
   const restY = useSharedValue(0);
   const pinStyle = useAnimatedStyle(() => {
-    if (!page) return { transform: [{ translateY: 0 }] };
+    if (!page || !pinned) return { transform: [{ translateY: 0 }] };
     const contentY = page.bodyTop.value + restY.value;
     const passed = page.scrollY.value + page.pinTop.value - contentY;
     return { transform: [{ translateY: Math.max(0, passed) }] };
   });
+
+  // `stepper: true` adds the period arrows under the filter; the page (ViewNode) holds the period.
+  const step = useContext(PeriodStepContext);
+  const showStepper = node.stepper === true && step != null;
+  const tokens = getColorTokens(context.colorScheme ?? 'light', context.theme.brandColors);
 
   return (
     // Above the cards it passes over. Must sit directly in the page body, as `restY` is relative to it.
@@ -138,7 +154,7 @@ export function DataRangeNode({ node, context }: NodeProps) {
         restY.value = e.nativeEvent.layout.y;
       }}
     >
-      <Animated.View style={pinStyle}>
+      <Animated.View style={[pinStyle, showStepper && styles.withStepper]}>
         <DataRangeControl
           range={range}
           onChange={setDataRange}
@@ -146,6 +162,16 @@ export function DataRangeNode({ node, context }: NodeProps) {
           mode={context.colorScheme ?? 'light'}
           brandColors={context.theme.brandColors}
         />
+        {showStepper && (
+          <PeriodStepper
+            range={range}
+            back={step.back}
+            onChange={step.setBack}
+            text={tokens.text.primary}
+            button={tokens.card.stats.openBadge}
+            icon={tokens.card.stats.openIcon}
+          />
+        )}
       </Animated.View>
     </View>
   );
@@ -154,6 +180,9 @@ export function DataRangeNode({ node, context }: NodeProps) {
 const styles = StyleSheet.create({
   anchor: {
     zIndex: 1,
+  },
+  withStepper: {
+    gap: 12,
   },
   track: {
     width: '100%',
@@ -175,5 +204,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: textStyle(12, 16, 'regular'),
-  labelSelected: { ...textStyle(12, 16, 'semiBold'), fontWeight: '600' },
+  labelSelected: { ...textStyle(12, 16, 'bold'), fontWeight: '700' },
 });
