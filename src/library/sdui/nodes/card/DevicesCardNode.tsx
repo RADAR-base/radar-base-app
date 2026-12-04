@@ -60,6 +60,8 @@ const DEFAULT_AVAILABLE: AvailableDevice[] = [
 
 /** Each device's last sync, by name, so a sync still shows after the app restarts. */
 const LAST_SYNC_KEY = 'devicesCard.lastSync';
+/** The connected list as the participant left it (added and removed devices), over the blueprint's. */
+const DEVICES_KEY = 'devicesCard.devices';
 
 /** The later of two ISO times; unreadable or missing ones are ignored. */
 function latestOf(a?: string, b?: string): string | undefined {
@@ -186,8 +188,9 @@ function formatLastSync(iso: string): string | null {
 /**
  * The participant's connected devices (Figma 4580:1106), and the way to add one (4583:1211).
  *
- * TODO: no device data source yet; `devices` comes from the blueprint, and removing one only
- * hides it here (the `device-removed` event is for the host to revoke it).
+ * TODO: no device data source yet. `devices` from the blueprint is the starting list; adding one from
+ * the dialog or removing one changes it on this phone only (`device-connect` and `device-removed` are
+ * for the host to really connect or revoke it).
  */
 export function DevicesCardNode({ node, context }: NodeProps) {
   const { sync, healthKit, storage } = useCoreServices();
@@ -217,10 +220,11 @@ export function DevicesCardNode({ node, context }: NodeProps) {
     void Promise.all([
       storage.get<Record<string, string>>(LAST_SYNC_KEY).catch(() => null),
       sync.loadLastSyncedAt().catch(() => null),
-    ]).then(([saved, appLast]) => {
+      storage.get<unknown[]>(DEVICES_KEY).catch(() => null),
+    ]).then(([saved, appLast, savedList]) => {
       if (!live) return;
       setDevices((current) =>
-        current.map((d) => ({
+        (Array.isArray(savedList) ? parseConnected(savedList) : current).map((d) => ({
           ...d,
           lastSync: latestOf(d.lastSync, saved?.[d.name]) ?? appLast?.toISOString(),
         })),
@@ -240,6 +244,9 @@ export function DevicesCardNode({ node, context }: NodeProps) {
       devices.flatMap((d) => (d.lastSync ? [[d.name, d.lastSync]] : [])),
     );
     void storage.set(LAST_SYNC_KEY, times).catch(() => {});
+    void storage
+      .set(DEVICES_KEY, devices.map((d) => ({ name: d.name, type: d.kind, battery: d.battery })))
+      .catch(() => {});
   }, [devices, storage]);
 
   const markSynced = (at: Date, only?: string) => {
@@ -298,8 +305,12 @@ export function DevicesCardNode({ node, context }: NodeProps) {
     if (Platform.OS !== 'ios') showPendingRemoval();
   };
 
+  // Picking a device adds it to the card straight away; it shows "Not synced yet" until its first sync.
   const selectDevice = (device: AvailableDevice) => {
     setAdding(false);
+    setDevices((current) =>
+      current.some((d) => d.name === device.name) ? current : [...current, { name: device.name, kind: device.kind }],
+    );
     context.eventBus?.emit('device-connect', { name: device.name, type: device.kind });
     if (device.url) {
       const url = device.url;
@@ -372,7 +383,7 @@ export function DevicesCardNode({ node, context }: NodeProps) {
               <View key={device.name} style={[styles.row, { backgroundColor: tokens.card.background }, cardShadow]}>
                 <DeviceDisc kind={device.kind} size={44} background={brand} color={tokens.button.icon} />
                 <View style={styles.rowText}>
-                  <Text style={[styles.name, { color: text }]} numberOfLines={1}>
+                  <Text style={[styles.name, { color: text }]}>
                     {device.name}
                   </Text>
                   {/* Status only when it needs saying: a connected device just shows when it last synced. */}
@@ -380,13 +391,11 @@ export function DevicesCardNode({ node, context }: NodeProps) {
                     {syncingDevice === device.name ? (
                       <Text style={[styles.metaText, { color: muted }]}>Syncing…</Text>
                     ) : (
-                      lastSync && <Text style={[styles.metaText, { color: muted }]}>Synced {lastSync}</Text>
+                      <Text style={[styles.metaText, { color: muted }]}>{lastSync ? `Synced ${lastSync}` : 'Not synced yet'}</Text>
                     )}
                     {device.battery != null && (
                       <>
-                        {(lastSync || syncingDevice === device.name) && (
-                          <Text style={[styles.metaText, { color: muted }]}>·</Text>
-                        )}
+                        <Text style={[styles.metaText, { color: muted }]}>·</Text>
                         <View style={styles.battery}>
                           <BatteryIcon width={12} height={8.5} />
                           <Text style={[styles.metaText, { color: muted }]}>{Math.round(device.battery)}%</Text>
@@ -463,7 +472,8 @@ export function DevicesCardNode({ node, context }: NodeProps) {
       <AddDeviceModal
         visible={adding}
         onClose={() => setAdding(false)}
-        devices={available}
+        // Only the ones not already on the card.
+        devices={available.filter((a) => !devices.some((d) => d.name === a.name))}
         onSelect={selectDevice}
         onUseHealthApp={node.healthApp === false ? undefined : connectHealthApp}
         brandColors={brandColors}
@@ -530,7 +540,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
-    borderRadius: 24,
+    borderRadius: layoutTokens.radiusPill,
   },
   addButtonLabel: { ...textStyle(14, 18, 'semiBold'), fontWeight: '600' },
   list: {
