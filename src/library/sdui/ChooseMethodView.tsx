@@ -1,4 +1,5 @@
 import React from 'react';
+import { useHeaderInset } from './BlurHeader';
 import {
   ActivityIndicator,
   ScrollView,
@@ -57,9 +58,12 @@ export function ChooseMethodView({
   const cardBg = tokens.card.background; // option cards — the accent-tinted card surface (tracks brandColors.accent)
   const optionText = tokens.text.primary; // option card labels
 
+  const headerInset = useHeaderInset();
+
   return (
     <ScrollView
-      contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
+      contentContainerStyle={[styles.content, { paddingTop: headerInset + 64, paddingBottom: insets.bottom + 32 }]}
+      scrollIndicatorInsets={{ top: headerInset }}
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.heading, { color: heading }]}>Choose your login method</Text>

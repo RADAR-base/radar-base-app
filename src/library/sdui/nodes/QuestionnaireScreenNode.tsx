@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { HeaderBlur } from '../BlurHeader';
+import { MAX_FONT_SCALE } from '../../../theme/fontScaling';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useCoreServices } from '../../../core/CoreServicesContext';
@@ -73,13 +75,22 @@ const PANEL_GAP = 16;
 const FOOTER_BUTTON_HEIGHT = 52;
 
 /**
+ * That height at the phone's text size: the pill's 16pt padding top and bottom around its label's line.
+ * Held at 52 it clipped the label once the text was made larger (testing, 30 Nov).
+ */
+function footerButtonHeight(fontScale: number): number {
+  return Math.max(FOOTER_BUTTON_HEIGHT, Math.ceil(32 + 20 * Math.min(fontScale, MAX_FONT_SCALE)));
+}
+
+/**
  * Vertical space the footer covers: the button height plus the footer's own top padding.
  *
  * The footer is positioned over the page rather than laid out above it, so mounting or dropping it
  * can't resize the panels. Every panel reserves this much instead — whatever screen it is — which is
  * what keeps the layout identical with the footer up or down. Add the bottom inset at the call site.
  */
-const FOOTER_RESERVE = FOOTER_BUTTON_HEIGHT + 16;
+/** Above the buttons, where the footer's frosting fades out (`HeaderBlur`'s `fadeLength`), clear of them. */
+const FOOTER_TOP_PAD = 24;
 
 /**
  * The gap `questionsBody` leaves under the panels, between them and the screen's own bottom.
@@ -433,10 +444,17 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
   const trackColor = withAlpha(brand, 0.12); // progress-bar track
 
   const topInset = useTopInset();
+  // The floating header's height (status bar included), measured; until then, about what it comes to.
+  const [headerHeight, setHeaderHeight] = useState(0);
+  /** Where a question panel's content starts: 16pt below the progress bar (the header's 12pt of frosting under it, plus 4). */
+  const panelTop = (headerHeight || topInset + 68) + 4;
   // Just the home indicator / gesture bar — no extra gutter. The safe-area inset is already ~34pt on
   // a notched phone, and adding the design's 16 on top left the buttons floating clear of the edge.
   const bottomInset = useBottomInset();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const footerHeight = footerButtonHeight(fontScale);
+  // See `FOOTER_TOP_PAD`: the footer's height plus its top padding, which every panel keeps clear.
+  const FOOTER_RESERVE = footerHeight + FOOTER_TOP_PAD;
 
   /**
    * Completed tasks against everything still open, for the ring on the completion screen.
@@ -651,35 +669,17 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
       {/* The questions stay mounted and in place beneath the completion screen, which covers them as
           its background opens outward. `pointerEvents` retires them, not a transform. */}
       <Animated.View
-        style={[styles.screen, { paddingTop: topInset + 16 }]}
+        style={styles.screen}
         pointerEvents={isComplete ? 'none' : 'auto'}
       >
       {/* A constant box. The footer is drawn over it, so nothing here moves when the footer does. */}
       <View style={styles.questionsBody}>
-        {/* Header: task name + item count, with the progress bar beneath. Padded itself now that the
-            body isn't — see `questionsBody`. */}
-        <View style={[styles.headerBlock, styles.panelPad]}>
-          <View style={styles.countRow}>
-            <Text style={[styles.countText, { color: muted }]} numberOfLines={1}>
-              {taskName}
-            </Text>
-            {/* Shown on every page, info screens included — the denominator excludes them, so they
-                don't inflate the total. See `questionNumber` for what a preamble displays. */}
-            <Text style={[styles.countText, styles.countRight, { color: muted }]}>
-              {answerable > 0 ? `${questionNumber} of ${answerable}` : ''}
-            </Text>
-          </View>
-          <View style={[styles.progressTrack, { backgroundColor: trackColor }]}>
-            <Animated.View style={[styles.progressFill, progressStyle, { backgroundColor: brand }]} />
-          </View>
-        </View>
-
         {/* Question pages. Each question is a page: advancing slides the next in from the right, going
             back slides the previous in from the left (StepSlider derives the direction from the index
             change). The header above and footer below stay put. Title is the question text; the input
             is reused from QuestionRenderer (with its own header suppressed so it isn't shown twice). */}
         {questionsLoaded && total === 0 ? (
-          <View style={styles.emptyState}>
+          <View style={[styles.emptyState, { paddingTop: panelTop }]}>
             <Text style={[styles.title, { color: brand }]}>This task isn’t ready yet</Text>
             <Text style={[styles.emptyStateText, { color: muted }]}>
               Its questions haven’t downloaded. Check your connection, then sync from the home page
@@ -764,6 +764,7 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                   // A View panel carries the page inset itself. It doesn't clip, so a card thrown
                   // sideways still travels out past it to the screen edge.
                   isFixedPanel && styles.panelPad,
+                  isFixedPanel && { paddingTop: panelTop },
                   isFixedPanel &&
                     behaviour.padsFooter && { paddingBottom: FOOTER_RESERVE + bottomInset },
                 ]}
@@ -775,7 +776,7 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                       [
                         styles.scrollContent,
                         styles.panelPad,
-                        { paddingBottom: FOOTER_RESERVE + bottomInset },
+                        { paddingTop: panelTop, paddingBottom: FOOTER_RESERVE + bottomInset },
                         // Fill the viewport so the scale below has a height to centre within. Not
                         // `justifyContent: center` — that would carry the question text down too.
                         isScalePanel && styles.scrollContentFill,
@@ -798,6 +799,7 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
                 // a frequent event is a comparison rather than a render.
                 scrollEventThrottle={16}
                 showsVerticalScrollIndicator={false}
+                scrollIndicatorInsets={{ top: panelTop }}
                 // Set even on a View panel, where it is simply ignored — see `panelBehaviour`
                   // for which pages refuse to scroll and why. `&& !scrollLocked`: an input dragging
                   // inside this panel holds it still for the length of the gesture — see
@@ -978,6 +980,30 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
           }}
         </StepSlider>
         )}
+
+        {/* Header: task name + item count, with the progress bar beneath. It floats on a frosted panel
+            from the very top of the screen, and the question panels scroll under it — see `panelTop`. */}
+        <View
+          style={styles.floatingHeader}
+          onLayout={(e) => setHeaderHeight(Math.round(e.nativeEvent.layout.height))}
+        >
+          <HeaderBlur mode={mode} brandColors={context.theme.brandColors} />
+          <View style={[styles.headerBlock, styles.panelPad, styles.headerPad, { paddingTop: topInset + 16 }]}>
+            <View style={styles.countRow}>
+              <Text style={[styles.countText, { color: muted }]} numberOfLines={1}>
+                {taskName}
+              </Text>
+              {/* Shown on every page, info screens included — the denominator excludes them, so they
+                  don't inflate the total. See `questionNumber` for what a preamble displays. */}
+              <Text style={[styles.countText, styles.countRight, { color: muted }]}>
+                {answerable > 0 ? `${questionNumber} of ${answerable}` : ''}
+              </Text>
+            </View>
+            <View style={[styles.progressTrack, { backgroundColor: trackColor }]}>
+              <Animated.View style={[styles.progressFill, progressStyle, { backgroundColor: brand }]} />
+            </View>
+          </View>
+        </View>
       </View>
 
       {/*
@@ -1021,14 +1047,20 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
       {/* Always mounted, shown by opacity — see `footerStyle`. `pointerEvents` is what actually takes
           it out of play, so a faded footer can't be pressed on the way out. */}
       <Animated.View
-        // Opaque, in the page's own colour. The footer is positioned *over* the panel rather than
-        // above it, so with no fill the question's content scrolls straight through the buttons and
-        // the two read as one jumble — `Next` in particular loses the ground its label was chosen
-        // against. Matching `pageBg` keeps the bar invisible except where it is doing that job.
-        style={[styles.footer, { paddingBottom: bottomInset, backgroundColor: pageBg }, footerStyle]}
+        // On the frosted panel, fading upward, as the header fades down. The footer is positioned *over*
+        // the panel rather than above it, so with no ground the question's content would run straight
+        // through the buttons; the frosting keeps `Next` legible while content shows faintly behind.
+        style={[styles.footer, { paddingBottom: bottomInset }, footerStyle]}
         pointerEvents={showFooter ? 'auto' : 'none'}
       >
-        <View style={styles.footerButton}>
+        <HeaderBlur
+          mode={mode}
+          brandColors={context.theme.brandColors}
+          fadeEdge="top"
+          // Over the padding above the buttons only, so both sit on the full frosting.
+          fadeLength={FOOTER_TOP_PAD}
+        />
+        <View style={[styles.footerButton, { height: footerHeight }]}>
             <PillButton
               variant="outline"
               label={isFirst ? 'Exit' : 'Back'}
@@ -1047,7 +1079,7 @@ export function QuestionnaireScreenNode({ node, context }: NodeProps) {
              * required question left unanswered would stop the button responding and the message
              * explaining why is only raised by pressing it. Refusing is `goNext`'s job.
              */
-            <View style={styles.footerButton} pointerEvents={nextEnabled ? 'auto' : 'none'}>
+            <View style={[styles.footerButton, { height: footerHeight }]} pointerEvents={nextEnabled ? 'auto' : 'none'}>
               <PillButton
                 variant="primary"
                 label={isLast ? 'Finish' : 'Next'}
@@ -1106,6 +1138,17 @@ const styles = StyleSheet.create({
   headerBlock: {
     width: '100%',
     gap: 16,
+  },
+  /** Over the panels, from the top of the screen, on its frosted panel. */
+  floatingHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+  },
+  /** A little room under the progress bar, so the frosting doesn't stop right at its edge. */
+  headerPad: {
+    paddingBottom: 12,
   },
   countRow: {
     flexDirection: 'row',
@@ -1288,11 +1331,11 @@ const styles = StyleSheet.create({
     // entirely there is only one child, and nothing is charged.
     gap: FOOTER_GAP,
     paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: FOOTER_TOP_PAD,
   },
+  // Its height is set where it's drawn, from the text size; see `footerButtonHeight`.
   footerButton: {
     flex: 1,
-    height: FOOTER_BUTTON_HEIGHT,
   },
   /**
    * The Next half, which collapses rather than unmounting.
@@ -1305,8 +1348,7 @@ const styles = StyleSheet.create({
     flexBasis: 0,
     flexShrink: 1,
     overflow: 'hidden',
-    // Fixed, for the reason given on `FOOTER_BUTTON_HEIGHT` — this is the half that collapses, so it
-    // is the one whose reflow would otherwise drive the row's height.
-    height: FOOTER_BUTTON_HEIGHT,
+    // Fixed (with `footerButton`'s height), for the reason given on `FOOTER_BUTTON_HEIGHT`: this is the
+    // half that collapses, so it is the one whose reflow would otherwise drive the row's height.
   },
 });

@@ -6,6 +6,7 @@ import { navbarLayout, layout as layoutTokens } from '../../../theme/theme';
 import { PageScrollContext } from '../PageScrollContext';
 import { ScrollLockContext } from '../ScrollLockContext';
 import { TabHeaderContext } from '../TabHeaderContext';
+import { useHeaderInset } from '../BlurHeader';
 import { HeaderBarNode } from './header/HeaderBarNode';
 import { HeaderTextNode } from './header/HeaderTextNode';
 import { buildHeaderParts } from './header/HeaderNode';
@@ -46,6 +47,8 @@ export function ViewNode({ node, context, render }: NodeProps) {
 
   const headerConfig = useContext(TabHeaderContext);
   const header = headerConfig ? buildHeaderParts(headerConfig, context) : null;
+  // A page under a floating header (a secondary view's back bar) starts below it and scrolls under it.
+  const floatingHeader = useHeaderInset();
   // The navy panel is one opaque surface behind bar and title. A flat header has none, so the page's
   // content stays visible as it scrolls up under the pinned bar.
   const headerBg = header && !header.transparent ? header.panelColor : 'transparent';
@@ -56,9 +59,9 @@ export function ViewNode({ node, context, render }: NodeProps) {
   const scrollY = useSharedValue(0);
   const pinTop = useSharedValue(insets.top);
   useEffect(() => {
-    // Without a bar, pinned content rests under the status bar instead.
-    if (!header) pinTop.value = insets.top;
-  }, [header, insets.top, pinTop]);
+    // Without a bar, pinned content rests under the floating header, or else the status bar.
+    if (!header) pinTop.value = floatingHeader || insets.top;
+  }, [header, insets.top, floatingHeader, pinTop]);
   const onScroll = useAnimatedScrollHandler(event => {
     scrollY.value = event.contentOffset.y;
   });
@@ -74,8 +77,10 @@ export function ViewNode({ node, context, render }: NodeProps) {
           onScroll={onScroll}
           scrollEventThrottle={16}
           contentContainerStyle={{
+            paddingTop: floatingHeader,
             paddingBottom: NAVBAR_FOOTPRINT + NAVBAR_CLEARANCE + insets.bottom,
           }}
+          scrollIndicatorInsets={{ top: floatingHeader }}
           showsVerticalScrollIndicator={false}
           scrollEnabled={scrollEnabled}
           stickyHeaderIndices={header ? [0] : undefined}

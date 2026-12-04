@@ -35,6 +35,7 @@ import { useSlideOverlay } from './useSlideOverlay';
 import { TabHeaderContext } from './TabHeaderContext';
 import { TabActiveContext } from './TabActiveContext';
 import { PageHeader } from './PageHeader';
+import { BlurHeaderLayout } from './BlurHeader';
 import { ON_DEMAND_VIEW, onDemandBlueprint } from './nodes/section/OnDemandTaskListNode';
 import { NotificationsProvider } from './useNotifications';
 import { TaskInstructionsScreen } from './TaskInstructionsScreen';
@@ -351,16 +352,24 @@ function SecondaryViewHost({
       ]}
     >
       {/* Same back-chip + centered-title header as the registration flow / task instructions screen
-          (no progress bar). */}
-      <PageHeader
-        onBack={overlay.close}
-        title={title ?? ''}
+          (no progress bar), floating on a frosted panel the page scrolls under. */}
+      <BlurHeaderLayout
+        padContent={false}
         mode={context.colorScheme ?? 'light'}
         brandColors={context.theme.brandColors}
-      />
-      <View style={styles.body}>
-        {current && <NodeRenderer node={current.blueprint.root} context={context} />}
-      </View>
+        header={
+          <PageHeader
+            onBack={overlay.close}
+            title={title ?? ''}
+            mode={context.colorScheme ?? 'light'}
+            brandColors={context.theme.brandColors}
+          />
+        }
+      >
+        <View style={styles.body}>
+          {current && <NodeRenderer node={current.blueprint.root} context={context} />}
+        </View>
+      </BlurHeaderLayout>
     </Animated.View>
   );
 }

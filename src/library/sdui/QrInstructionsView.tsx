@@ -1,4 +1,5 @@
 import React from 'react';
+import { useHeaderInset } from './BlurHeader';
 import { StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -40,7 +41,7 @@ export function QrInstructionsView({ onScan, mode, brandColors }: QrInstructions
       : tokens.navbar.text.primary;
 
   return (
-    <View style={[styles.content, { paddingBottom: insets.bottom + 16 }]}>
+    <View style={[styles.content, { paddingTop: useHeaderInset() + 64, paddingBottom: insets.bottom + 16 }]}>
       <View style={styles.instructions}>
         <Text style={[styles.heading, { color: heading }]}>Scan QR Code</Text>
         <Text style={[styles.description, { color: tokens.card.hint.text }]}>
