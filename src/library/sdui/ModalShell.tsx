@@ -133,7 +133,7 @@ export function modalMuted(mode: ThemeMode, brandColors?: ThemeColorOverrides): 
   return mode === 'dark' ? withAlpha(getColorTokens(mode, brandColors).text.primary, 0.65) : MUTED_LIGHT;
 }
 
-/** The round close button at a dialog's top left (Figma 3120:3502). */
+/** The round close button at a dialog's top right (Figma 3120:3502). */
 export function CloseIcon({
   size = 36,
   circleColor,
@@ -250,9 +250,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
+  /** The close button at the top right, on every dialog. */
   closeRow: {
     width: '100%',
     flexDirection: 'row',
+    justifyContent: 'flex-end',
     marginBottom: 16,
   },
   icon: {
