@@ -7,7 +7,14 @@ import CalendarIcon from '../../../../theme/icons/calendar.svg';
 import FireIcon from '../../../../theme/icons/fire.svg';
 import MedalIcon from '../../../../theme/icons/medal.svg';
 import HeartRateIcon from '../../../../theme/icons/heartrate.svg';
-import { tracking, fontFamily, getColorTokens, layout as layoutTokens, cardShadow } from '../../../../theme/theme';
+import {
+  tracking,
+  fontFamily,
+  getColorTokens,
+  layout as layoutTokens,
+  cardShadow,
+  ensureContrast,
+} from '../../../../theme/theme';
 import { useLocalMetric, type LocalMetricName } from '../../useLocalMetric';
 import { squareCardHeight } from './SmallDataCard';
 import type { NodeProps } from '../../types';
@@ -51,15 +58,10 @@ const ICON_SIZE: Record<StatCardType, { width: number; height: number }> = {
   data: { width: 21, height: 18 },
 };
 
-// Figma's "Stats" component set (node 1980:1637) gives checkIn the standard pill radius;
-// the other three types use 18 (an exact circle for their 36x36 badge).
-const BADGE_RADIUS: Record<StatCardType, number> = {
-  checkIn: layoutTokens.radiusPill,
-  activeDays: 18,
-  currentStreak: 18,
-  longestStreak: 18,
-  data: 18,
-};
+/** The icon leads the title at this height, with no disc behind it (Figma 4936:2267). */
+const GLYPH_HEIGHT = 16;
+/** A coloured icon with no disc behind it still needs to read against the card (WCAG 1.4.11). */
+const GLYPH_MIN_CONTRAST = 3;
 
 // ColorTokens' `card.engagement` field names don't follow the statsType strings
 // (`streakBadge`/`longstreakIcon`, not `currentStreakBadge`/`longestStreakIcon`), so map
@@ -154,22 +156,21 @@ export function StatCardNode({ node, context }: NodeProps) {
   // `adjustsFontSizeToFit` is fiddly enough on Android not to switch on where nothing needs it.
   const isData = statsType === 'data';
   const unitText = unit ? (
-    <Text style={[styles.unit, { color: engagement.unit }]} numberOfLines={1}>
+    <Text style={[styles.unit, { color: engagement.unit }]}>
       {unit}
     </Text>
   ) : null;
   const Icon = ICON[statsType];
   const iconSize = ICON_SIZE[statsType];
-
-  const badge = (
-    <View
-      style={[
-        styles.badge,
-        { backgroundColor: badgeColor, borderRadius: BADGE_RADIUS[statsType] },
-      ]}
-    >
-      <Icon width={iconSize.width} height={iconSize.height} color={iconColor} />
-    </View>
+  // `*Icon` is the strong colour in light mode and the pale one in dark, which is what reads on the card
+  // itself; the medal's yellow is deepened until it shows on white.
+  const glyphColor = ensureContrast(iconColor, tokens.card.background, GLYPH_MIN_CONTRAST);
+  const glyph = (
+    <Icon
+      width={Math.round((iconSize.width / iconSize.height) * GLYPH_HEIGHT)}
+      height={GLYPH_HEIGHT}
+      color={glyphColor}
+    />
   );
 
   return (
@@ -184,10 +185,10 @@ export function StatCardNode({ node, context }: NodeProps) {
       ]}
     >
       <View style={styles.titleRow}>
-        <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
+        {glyph}
+        <Text style={[styles.title, { color: textColor }]}>
           {label}
         </Text>
-        {size === 'large' && badge}
       </View>
 
       {size === 'large' ? (
@@ -224,7 +225,6 @@ export function StatCardNode({ node, context }: NodeProps) {
             </Text>
             {unitText}
           </View>
-          {badge}
         </View>
       )}
     </View>
@@ -250,8 +250,7 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: layoutTokens.gap,
+    gap: 6,
     marginBottom: layoutTokens.gap,
   },
   title: {
@@ -296,8 +295,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   unit: {
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: fontFamily.regular,
     includeFontPadding: false,
     letterSpacing: tracking.regular,
@@ -315,23 +314,12 @@ const styles = StyleSheet.create({
   },
   valueSmall: {
     fontSize: 36,
-    // Matches the 36-tall badge beside it, so the row is exactly 36 and the card lands on
-    // `cardHeightSmall`. Left unset, the font's natural line box (~43) pushed the card to ~100 —
-    // which quietly broke the two-smalls-equal-one-large rule the grid is built on.
+    // Keeps the row exactly 36 so the card lands on `cardHeightSmall`. Left unset, the font's natural
+    // line box (~43) pushed the card to ~100, which broke the two-smalls-equal-one-large grid.
     lineHeight: 36,
     fontWeight: 'bold',
     letterSpacing: layoutTokens.letterSpacing,
-    // Center the digit's own line box against the 36-tall badge: `alignItems: 'center'` on
-    // the row centers the boxes, and trimming Android's extra font padding makes the box hug
-    // the glyph so its optical center matches. (iOS/web ignore the flag but don't add that
-    // padding in the first place.)
     includeFontPadding: false,
-  },
-  badge: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   pill: {
     paddingHorizontal: layoutTokens.pillPaddingHorizontal,

@@ -28,6 +28,8 @@ export function CardInfo({
   color: string;
   context: NodeProps['context'];
   rows?: InfoRowSpec[];
+  /** The card's blueprint, for the ⓘ sheet. */
+  card?: Record<string, unknown>;
 }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);

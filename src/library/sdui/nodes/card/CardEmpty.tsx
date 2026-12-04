@@ -10,14 +10,10 @@ export function emptyCopy(
   node: Record<string, unknown>,
   title: string,
   range: DataRange,
-  { small = false, lastNight = false }: { small?: boolean; lastNight?: boolean } = {},
+  { small = false }: { small?: boolean } = {},
 ) {
   const noun = title.toLowerCase();
-  const headline = small
-    ? `No ${noun} yet`
-    : lastNight
-      ? `No ${noun} from last night yet`
-      : `No ${noun} yet ${PERIOD_PHRASE[range]}`;
+  const headline = small ? `No ${noun} yet` : `No ${noun} yet ${PERIOD_PHRASE[range]}`;
   const message = 'It shows here once the app has recorded some';
   return { headline, message };
 }

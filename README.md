@@ -248,6 +248,7 @@ The full task lifecycle, from schedule to completion:
 | `info` | Adds an ⓘ beside the title that opens a dialog with this text. Sleep cards also explain each sleep stage. |
 | `showOpenButton` | `true` shows an arrow, in place of the ⓘ, that opens the card's [detail page](#detail-page). Off by default. |
 | `viewPath` | A blueprint for the arrow to open instead of the standard detail page. |
+| `stats` | `true` adds the period's three figures under a large line or bar card's chart: Average / Lowest / Highest for a reading, Average / Most / Least (Longest / Shortest for a duration), or Total / Average / Most with `aggregate: "total"`. |
 
 ```json
 {
@@ -273,18 +274,18 @@ Day runs 00–24 by the hour, Week Monday to Sunday, and Month by week (W1, W2, 
 | Card | Settings |
 |------|----------|
 | `GoalProgressCardNode` | `value`, `target`, `unit`; `metric` for an app-computed figure (e.g. `task_completed`); `remainingText` / `goalMetText` replace the line under the bar, with `{remaining}` and `{unit}` filled in |
-| `TrendCardNode` | `values` (`null` leaves that hour, day or week empty); `value` for the headline, otherwise the last reading under Day and the average under Week and Month (`aggregate: "total"` for a total); `usualRange` (`[low, high]`) shades the participant's usual range; `summary`; `axisPadding` |
-| `BarCardNode` | `values`, one number per bar or a list per bar, stacked bottom up and named by `segments` (`[{ "label", "color" }]`); `valueFormat: "duration"` reads figures as minutes ("7h 20m"); `highlight`, `reference` (a dashed line), `barColor`, `aggregate`, `summary`; `stages` and `bedtime` under Day draw the night as a sleep timeline |
+| `TrendCardNode` | `values` (`null` leaves that hour, day or week empty); `value` for the headline, otherwise the last reading under Day and the average under Week and Month (`aggregate: "total"` for a total); `usualRange` (`[low, high]`) draws a dashed line at the middle of the participant's usual range and words the summary against it; `summary`; `axisPadding` |
+| `BarCardNode` | `values`, one number per bar or a list per bar, stacked bottom up and named by `segments` (`[{ "label", "color" }]`); `valueFormat: "duration"` reads figures as minutes ("7h 20m"); `highlight`, `reference` (a dashed line), `barColor`, `aggregate`, `summary`; `stages` and `bedtime` under Day draw the night as a sleep timeline; `nights` (`[{ "label": "M", "bed": "23:05", "wake": "06:40" }]`, one per stacked bar) draws Week and Month as a row per night from bedtime to wake, split by its stages |
 | `DataWheelCardNode` | `value` / `values`, `target`, `metric`, `showTotal`, `reverse`; `stages` turns the ring into the night's sleep stages |
 
 Dragging across a large card's chart shows each point's figure and label in the headline; letting go returns to the period's figure. On the sleep timeline it shows the stage, how long it lasted and when.
 
 ### Empty state
 
-When a trend or bar card has no `values` for the period, it says so in place of its figure and chart, and keeps its height:
+When a card has nothing for the period (no `values` in the blueprint, or `noData: true`), it says so in place of its figure and chart, and keeps its height:
 
-- **Large:** "No heart rate yet today" (or "this week", "this month"), with "It shows here once the app has recorded some" under it.
-- **Small:** just the headline, "No heart rate yet".
+- **Large:** "No steps yet today" (or "this week", "this month"), with "It shows here once the app has recorded some" under it.
+- **Small and data wheel:** just the headline, "No steps yet".
 
 ### Detail page
 

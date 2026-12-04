@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, type GestureResponderHandlers } from 'react-native';
+import { GRAPHIC_MAX_FONT_SCALE } from '../../../../theme/fontScaling';
+import { PixelRatio, StyleSheet, Text, View, type GestureResponderHandlers } from 'react-native';
+import MoonIcon from '../../../../theme/icons/moon.svg';
+import SunIcon from '../../../../theme/icons/sun.svg';
 import { textStyle, withAlpha } from '../../../../theme/theme';
 import type { InfoRowSpec } from '../../ModalInfoRow';
 import { formatDuration } from './chartAxis';
@@ -27,7 +30,7 @@ export function sleepStageInfoRows(): InfoRowSpec[] {
   return LANES.map((stage) => ({ title: STAGE_LABELS[stage], body: STAGE_DESCRIPTIONS[stage] }));
 }
 
-const LABEL_WIDTH = 40;
+const LABEL_WIDTH = 46;
 const TOTAL_WIDTH = 56;
 const SIDE_GAP = 8;
 const LANE_GAP = 4;
@@ -42,7 +45,9 @@ const SMOOTH_MINUTES = 5;
 /** A stage interrupted only by a wake-up shorter than this is drawn as one capsule. */
 const JOIN_ACROSS_WAKE_MINUTES = 5;
 /** Hour marks closer than this to the start or end time are dropped, so labels never overlap. */
-const TIME_LABEL_ROOM = 34;
+const TIME_LABEL_ROOM = 54;
+/** The moon or sun beside the bed and wake times, and its gap. */
+const MARKER_ROOM = 14;
 
 /** "23:10" as minutes after midnight. */
 export function parseClock(raw: unknown): number | undefined {
@@ -158,6 +163,8 @@ interface SleepTimelineProps {
   idleOpacity?: number;
   onPlotWidth?: (width: number) => void;
   panHandlers?: GestureResponderHandlers;
+  /** A moon by the bedtime and a sun by the wake time, in these colours (Figma 4934:2262). */
+  markers?: { moon: string; sun: string };
 }
 
 /** The night as it happened: a lane per stage, each period at the time it was in effect. */
@@ -172,6 +179,7 @@ export function SleepTimeline({
   idleOpacity = 0.45,
   onPlotWidth,
   panHandlers,
+  markers,
 }: SleepTimelineProps) {
   const [width, setWidth] = useState(0);
   const muted = withAlpha(text, 0.55);
@@ -183,12 +191,15 @@ export function SleepTimeline({
   const xf = (minutes: number) => (minutes / night) * width;
 
   // Whole hours between bedtime and waking, every other one past six hours.
+  // Half an hour label, the bed or wake time and a gap, grown with the text (up to its cap) and the moon or sun.
+  const room =
+    (TIME_LABEL_ROOM + (markers ? MARKER_ROOM : 0)) * Math.min(PixelRatio.getFontScale(), GRAPHIC_MAX_FONT_SCALE);
   const hourMarks: number[] = [];
   if (start != null && width > 0) {
     const step = night > 360 ? 120 : 60;
     for (let m = Math.ceil(start / 60) * 60; m < start + night; m += 60) {
       const x = xf(m - start);
-      if (m % step === 0 && x > TIME_LABEL_ROOM && x < width - TIME_LABEL_ROOM) hourMarks.push(m);
+      if (m % step === 0 && x > room && x < width - room) hourMarks.push(m);
     }
   }
 
@@ -196,7 +207,7 @@ export function SleepTimeline({
     <View key={key} style={[styles.side, { width: w, gap }]}>
       {LANES.map((s) => (
         <View key={s} style={[styles.sideRow, { height: rowHeight }]}>
-          <Text style={[styles.sideText, { color, textAlign: align }]} numberOfLines={1}>
+          <Text style={[styles.sideText, { color, textAlign: align }]} numberOfLines={1} maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}>
             {label(s)}
           </Text>
         </View>
@@ -261,13 +272,19 @@ export function SleepTimeline({
 
         {!compact && start != null && (
           <View style={styles.times}>
-            <Text style={[styles.time, { color: muted }]}>{clockLabel(start)}</Text>
+            <View style={styles.endTime}>
+              {markers && <MoonIcon width={11} height={11} color={markers.moon} />}
+              <Text style={[styles.time, { color: muted }]} numberOfLines={1} maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}>{clockLabel(start)}</Text>
+            </View>
             {hourMarks.map((m) => (
-              <Text key={m} style={[styles.time, styles.hourMark, { color: muted, left: xf(m - start) - 16 }]}>
+              <Text key={m} numberOfLines={1} maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE} style={[styles.time, styles.hourMark, { color: muted, left: xf(m - start) - 18 }]}>
                 {clockLabel(m)}
               </Text>
             ))}
-            <Text style={[styles.time, { color: muted }]}>{clockLabel(start + night)}</Text>
+            <View style={styles.endTime}>
+              <Text style={[styles.time, { color: muted }]} numberOfLines={1} maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}>{clockLabel(start + night)}</Text>
+              {markers && <SunIcon width={11} height={11} color={markers.sun} />}
+            </View>
           </View>
         )}
       </View>
@@ -326,12 +343,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   time: {
-    ...textStyle(10, 12, 'regular'),
+    ...textStyle(11, 14, 'regular'),
     fontVariant: ['tabular-nums'],
+  },
+  endTime: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   hourMark: {
     position: 'absolute',
-    width: 32,
+    width: 36,
     textAlign: 'center',
   },
 });
