@@ -1,4 +1,5 @@
 import React from 'react';
+import { BlurHeaderLayout } from './BlurHeader';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import {
   resolveBackground,
@@ -36,19 +37,15 @@ export function RegistrationCompleteScreen({
 
   return (
     <View style={[styles.root, { backgroundColor: resolveBackground({ brandColors }, resolvedMode) }]}>
-      <PageHeader
-        onBack={() => {}}
-        progress={1}
-        showBack={false}
-        mode={mode}
+      <BlurHeaderLayout
+        mode={resolvedMode}
         brandColors={brandColors}
-      />
-      <EnrolmentCompleteView
-        onStart={onStart}
-        onViewPolicy={onViewPolicy}
-        mode={mode}
-        brandColors={brandColors}
-      />
+        header={
+          <PageHeader onBack={() => {}} progress={1} showBack={false} mode={mode} brandColors={brandColors} />
+        }
+      >
+        <EnrolmentCompleteView onStart={onStart} onViewPolicy={onViewPolicy} mode={mode} brandColors={brandColors} />
+      </BlurHeaderLayout>
     </View>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { BlurHeaderLayout } from './BlurHeader';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import {
@@ -90,13 +91,19 @@ export function RegistrationFlow({
 
   return (
     <View style={[styles.root, { backgroundColor: resolveBackground({ brandColors }, resolvedMode) }]}>
-      <PageHeader
-        onBack={handleBack}
-        progress={STEP_PROGRESS[flow.index]}
-        mode={mode}
+      <BlurHeaderLayout
+        padContent={false}
+        mode={resolvedMode}
         brandColors={brandColors}
-      />
-
+        header={
+          <PageHeader
+            onBack={handleBack}
+            progress={STEP_PROGRESS[flow.index]}
+            mode={mode}
+            brandColors={brandColors}
+          />
+        }
+      >
       <StepSlider index={flow.index}>
         {(i) =>
           i === 0 ? (
@@ -112,6 +119,7 @@ export function RegistrationFlow({
           )
         }
       </StepSlider>
+      </BlurHeaderLayout>
 
       {camera.visible && (
         <Animated.View
