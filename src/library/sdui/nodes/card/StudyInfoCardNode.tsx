@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { EVENTS, eventBus } from '../../../../core/EventBus';
 import InfoIcon from '../../../../theme/icons/infofilled.svg';
-import { getColorTokens, textStyle, withAlpha, type ThemeMode } from '../../../../theme/theme';
+import { getColorTokens, layout, textStyle, withAlpha, type ThemeMode } from '../../../../theme/theme';
 import type { NodeProps } from '../../types';
 
 /**
@@ -42,7 +42,7 @@ export function StudyInfoCardNode({ node, context }: NodeProps) {
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.title, { color: ink }]} numberOfLines={1}>
+      <Text style={[styles.title, { color: ink }]}>
         {title}
       </Text>
       {/* Figma's #E5E5EA on the navy: the card's ink, a touch softer. */}
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     // 7 + a 28 line box + 7 = Figma's 42; a 24 line box would clip descenders on Android.
     paddingVertical: 7,
-    borderRadius: 24,
+    borderRadius: layout.radiusPill,
   },
   pressed: {
     transform: [{ scale: 0.98 }],

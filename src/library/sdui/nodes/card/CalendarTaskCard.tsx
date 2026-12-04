@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { ComponentType } from 'react';
 import type { SvgProps } from 'react-native-svg';
 
@@ -56,65 +56,9 @@ export interface CalendarTaskCardProps {
  * icon, time, name and info pills; the other states are pastel cards led by the state's headline.
  */
 export function CalendarTaskCard(props: CalendarTaskCardProps) {
-  const { context, state, taskType, taskName, time, duration, expirationTime, newTask, iconUrl } =
-    props;
-  const expires = props.expires !== false;
+  const { context, state, taskName, time } = props;
+  if (state === 'available') return <AvailableTaskCard {...props} />;
   const isDark = context.colorScheme === 'dark';
-
-  if (state === 'available') {
-    const tokens = getColorTokens(isDark ? 'dark' : 'light', context.theme.brandColors);
-    // Pills take the task-type colour, as on `TaskCardNode`.
-    const typeColor = TYPE_COLORS[taskType];
-    const infoPill = [
-      styles.pill,
-      styles.infoPill,
-      { backgroundColor: withAlpha(typeColor, TASK_TINT) },
-    ];
-    const pillText = [styles.pillText, { color: typeColor }];
-    return (
-      <View style={[styles.card, { backgroundColor: tokens.card.task.background }]}>
-        <View style={styles.row}>
-          <TaskIcon taskType={taskType} iconUrl={iconUrl} size={BADGE_SIZE} />
-          <View style={styles.content}>
-            <View style={styles.topRow}>
-              <View style={styles.nameCol}>
-                {!!time && (
-                  <Text
-                    style={[styles.time, { color: withAlpha(isDark ? '#FFFFFF' : '#000000', 0.5) }]}
-                  >
-                    {time}
-                  </Text>
-                )}
-                <Text style={[styles.headline, { color: tokens.text.primary }]} numberOfLines={1}>
-                  {taskName}
-                </Text>
-              </View>
-              {newTask && (
-                <View style={[styles.pill, styles.newBadge]}>
-                  <Text style={styles.newBadgeText}>New Task!</Text>
-                </View>
-              )}
-            </View>
-            {(expires || !!duration) && (
-              <View style={styles.pillRow}>
-                {expires && (
-                  <View style={infoPill}>
-                    <Text style={pillText}>{`Expires in ${expirationTime ?? '24H 00M'}`}</Text>
-                  </View>
-                )}
-                {!!duration && (
-                  <View style={infoPill}>
-                    <DurationIcon width={12} height={12} color={typeColor} />
-                    <Text style={pillText}>{duration}</Text>
-                  </View>
-                )}
-              </View>
-            )}
-          </View>
-        </View>
-      </View>
-    );
-  }
 
   const { Icon, label, pillPrefix } = STATE_META[state];
   const c = taskStatusColors[state];
@@ -130,7 +74,6 @@ export function CalendarTaskCard(props: CalendarTaskCardProps) {
           {/* Not-ready's grey label is too faint on its grey card, so it takes the darker name tone. */}
           <Text
             style={[styles.headline, { color: state === 'notReady' ? tone.name : tone.label }]}
-            numberOfLines={1}
           >
             {label}
           </Text>
@@ -138,13 +81,86 @@ export function CalendarTaskCard(props: CalendarTaskCardProps) {
           <View style={styles.statePillStack}>
             {[taskName, `${pillPrefix} ${time ?? ''}`].map((text, i) => (
               <View key={i} style={[styles.pill, styles.statePill]}>
-                <Text style={[styles.pillText, { color: c.pillText }]} numberOfLines={1}>
+                <Text style={[styles.pillText, { color: c.pillText }]}>
                   {text}
                 </Text>
               </View>
             ))}
           </View>
         </View>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The available task: icon, time, name and info pills. The "New Task!" pill sits to the right, centred
+ * on the card, while the name fits on one line; once the name wraps it moves up beside the time, so it
+ * never squeezes the name into a column. The choice holds until the name or text size changes, so a
+ * name that fits again at full width can't flip it back and forth.
+ */
+function AvailableTaskCard(props: CalendarTaskCardProps) {
+  const { context, taskType, taskName, time, duration, expirationTime, newTask, iconUrl } = props;
+  const expires = props.expires !== false;
+  const isDark = context.colorScheme === 'dark';
+  const { fontScale } = useWindowDimensions();
+  const [nameWraps, setNameWraps] = useState(false);
+  useEffect(() => setNameWraps(false), [taskName, fontScale]);
+
+  const tokens = getColorTokens(isDark ? 'dark' : 'light', context.theme.brandColors);
+  // Pills take the task-type colour, as on `TaskCardNode`.
+  const typeColor = TYPE_COLORS[taskType];
+  const infoPill = [styles.pill, styles.infoPill, { backgroundColor: withAlpha(typeColor, TASK_TINT) }];
+  const pillText = [styles.pillText, { color: typeColor }];
+  const newPill = newTask ? (
+    <View style={[styles.pill, styles.newBadge]}>
+      <Text style={styles.newBadgeText}>New Task!</Text>
+    </View>
+  ) : null;
+  const pillUp = nameWraps;
+
+  return (
+    <View style={[styles.card, { backgroundColor: tokens.card.task.background }]}>
+      <View style={styles.row}>
+        <TaskIcon taskType={taskType} iconUrl={iconUrl} size={BADGE_SIZE} />
+        <View style={styles.content}>
+          <View style={styles.nameCol}>
+            {(!!time || (pillUp && !!newPill)) && (
+              <View style={styles.timeRow}>
+                {!!time && (
+                  <Text style={[styles.time, { color: withAlpha(isDark ? '#FFFFFF' : '#000000', 0.5) }]}>
+                    {time}
+                  </Text>
+                )}
+                {pillUp && newPill}
+              </View>
+            )}
+            <Text
+              style={[styles.headline, { color: tokens.text.primary }]}
+              onTextLayout={(e) => {
+                if (newPill && !pillUp && e.nativeEvent.lines.length > 1) setNameWraps(true);
+              }}
+            >
+              {taskName}
+            </Text>
+          </View>
+          {(expires || !!duration) && (
+            <View style={styles.pillRow}>
+              {expires && (
+                <View style={infoPill}>
+                  <Text style={pillText}>{`Expires in ${expirationTime ?? '24H 00M'}`}</Text>
+                </View>
+              )}
+              {!!duration && (
+                <View style={infoPill}>
+                  <DurationIcon width={12} height={12} color={typeColor} />
+                  <Text style={pillText}>{duration}</Text>
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+        {!pillUp && newPill}
       </View>
     </View>
   );
@@ -173,19 +189,19 @@ const styles = StyleSheet.create({
   content: { flex: 1, minWidth: 0, gap: layoutTokens.gap, justifyContent: 'center' },
   // Tighter, so the two stacked pills don't make this card taller than the available one.
   stateContent: { gap: 4 },
-  topRow: {
+  timeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
     gap: layoutTokens.gap,
-    width: '100%',
   },
-  nameCol: { flex: 1, minWidth: 0, gap: 4 },
+  nameCol: { minWidth: 0, gap: 4 },
   time: { ...textStyle(12, 14, 'bold'), fontWeight: '700' },
   // Line height above the font size so descenders aren't clipped on Android.
   headline: { ...textStyle(24, 28, 'bold'), fontWeight: '700' },
   newBadge: { flexShrink: 0, backgroundColor: taskStatusColors.newBadge },
-  newBadgeText: { ...textStyle(10, 12, 'regular'), color: '#FFFFFF' },
+  newBadgeText: { ...textStyle(11, 14, 'regular'), color: '#FFFFFF' },
   pillRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
   pill: {
     minHeight: 20,

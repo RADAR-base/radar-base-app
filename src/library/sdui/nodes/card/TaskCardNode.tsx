@@ -61,7 +61,7 @@ export function TaskCardNode({ node, context }: NodeProps) {
 
         <View style={styles.content}>
           <View style={styles.nameRow}>
-            <Text style={[styles.taskName, { color: tokens.text.primary }]} numberOfLines={1}>
+            <Text style={[styles.taskName, { color: tokens.text.primary }]}>
               {taskName}
             </Text>
             {newTask && (
@@ -102,14 +102,17 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: layoutTokens.gap,
   },
+  // Wraps, so a long name keeps the whole line and the "New" pill drops beneath it instead of
+  // squeezing the name into a narrow column.
   nameRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: layoutTokens.gap,
     width: '100%',
   },
   taskName: {
-    flex: 1,
+    flexShrink: 1,
     fontSize: layoutTokens.headingFontSize,
     // Slightly taller than the font size so tall glyphs aren't clipped on Android.
     lineHeight: 20,

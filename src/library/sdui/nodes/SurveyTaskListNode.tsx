@@ -131,7 +131,6 @@ export function SurveyTaskListNode({ node, context }: NodeProps) {
                       { color: text },
                       task.status === 'completed' && styles.taskTitleCompleted,
                     ]}
-                    numberOfLines={1}
                   >
                     {task.title}
                   </Text>
@@ -345,7 +344,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   pillText: {
-    fontSize: 9,
+    fontSize: 11,
     fontFamily: fontFamily.semiBold,
     includeFontPadding: false,
     fontWeight: '600',
@@ -372,7 +371,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   timeBadgeText: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: fontFamily.bold,
     includeFontPadding: false,
     fontWeight: '700',

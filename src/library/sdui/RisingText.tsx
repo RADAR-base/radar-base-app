@@ -52,7 +52,13 @@ export function RisingText({
 }) {
   const riseStyle = useRiseStyle(children, still);
   return (
-    <Animated.Text style={[style, riseStyle]} numberOfLines={numberOfLines}>
+    // A figure kept to one line shrinks to fit rather than ending in an ellipsis.
+    <Animated.Text
+      style={[style, riseStyle]}
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={numberOfLines === 1}
+      minimumFontScale={0.6}
+    >
       {children}
     </Animated.Text>
   );

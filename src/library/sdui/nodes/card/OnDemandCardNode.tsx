@@ -140,8 +140,8 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   description: {
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 14,
+    lineHeight: 19,
     fontFamily: fontFamily.regular,
     letterSpacing: tracking.regular,
     includeFontPadding: false,

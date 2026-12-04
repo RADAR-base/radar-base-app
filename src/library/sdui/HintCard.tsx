@@ -91,8 +91,8 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   line: {
-    fontSize: 10,
-    lineHeight: 13,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: fontFamily.regular,
     letterSpacing: tracking.regular,
     includeFontPadding: false,
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     borderRadius: layoutTokens.radiusCard,
   },
   buttonLabel: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: fontFamily.regular,
     textAlign: 'center',
     letterSpacing: tracking.regular,

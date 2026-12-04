@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { GRAPHIC_MAX_FONT_SCALE } from '../../../../theme/fontScaling';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import StreakDoneIcon from '../../../../theme/icons/streakdone.svg';
@@ -286,7 +287,7 @@ function DayCell({ letter, label, day, size, caption, disc, flame, missed }: Day
 
   return (
     <View style={styles.dayCell} accessible accessibilityRole="image" accessibilityLabel={label}>
-      <Text style={[styles.dayLetter, { color: caption }]}>{letter}</Text>
+      <Text style={[styles.dayLetter, { color: caption }]} maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}>{letter}</Text>
       <View style={[styles.dayCircle, { width: size, height: size }]}>
         <Svg width={size} height={size}>
           {day.state === 'complete' ? (
@@ -554,7 +555,7 @@ const styles = StyleSheet.create({
     letterSpacing: tracking.bold,
   },
   unit: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: fontFamily.regular,
     includeFontPadding: false,
     letterSpacing: tracking.regular,
@@ -562,7 +563,7 @@ const styles = StyleSheet.create({
   // `space-between` rather than a fixed gap: `daySizeFor` stops growing the circles at `DAY_MAX`, and
   // past that this spreads the slack between them so the strip still spans the row.
   pendingNote: {
-    fontSize: 10,
+    fontSize: 12,
     fontFamily: fontFamily.regular,
     includeFontPadding: false,
     letterSpacing: tracking.regular,
@@ -578,8 +579,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   dayLetter: {
-    fontSize: 8,
-    lineHeight: 8,
+    fontSize: 11,
+    lineHeight: 13,
     fontFamily: fontFamily.regular,
     includeFontPadding: false,
     letterSpacing: tracking.regular,

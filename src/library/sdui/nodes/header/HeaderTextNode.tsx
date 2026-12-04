@@ -60,7 +60,7 @@ export function HeaderTextNode({ node, context }: NodeProps) {
       {(description !== '' || showEditButton) && (
         <View style={styles.subRow}>
           {description !== '' && (
-            <Text style={[styles.description, { color: descriptionColor }]} numberOfLines={1}>
+            <Text style={[styles.description, { color: descriptionColor }]}>
               {description}
             </Text>
           )}

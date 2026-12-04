@@ -455,8 +455,9 @@ export const lightTheme: ColorTokens = {
     },
     onDemand: {
       background: palette.sky150_2,
-      title: palette.white,
-      description: palette.gray50,
+      // Navy, not white: white on this light blue was 1.5:1 and unreadable in testing (26 Nov).
+      title: palette.navy750,
+      description: palette.navy750_2,
       badge: palette.white,
       arrow: palette.gray950,
     },
@@ -645,6 +646,24 @@ function withReadableText(t: ColorTokens): ColorTokens {
 /** Minimum contrast for chart marks against their card (WCAG 1.4.11, non-text). */
 const CHART_MIN_CONTRAST = 3;
 
+/** How far a card must stand off the page; white cards on the default page were 1.08:1 and blended in (testing, 26 Nov). */
+const PAGE_CARD_MIN_CONTRAST = 1.15;
+
+/** The light page, deepened toward `toward` (the brand) just until a card stands off it. */
+function separateFromCard(page: string, card: string, toward: string): string {
+  let out = page;
+  for (let t = 0.02; contrastRatio(out, card) < PAGE_CARD_MIN_CONTRAST && t <= 0.3; t += 0.02) {
+    out = mix(page, toward, t);
+  }
+  return out;
+}
+
+function withPageSeparation(t: ColorTokens, mode: ThemeMode): ColorTokens {
+  if (mode === 'dark') return t;
+  const primary = separateFromCard(t.background.primary, t.card.stats.background, t.navbar.surface.background);
+  return primary === t.background.primary ? t : { ...t, background: { ...t.background, primary } };
+}
+
 /** Darken `color` toward black until it reaches `ratio` against `background`. */
 export function ensureContrast(color: string, background: string, ratio: number): string {
   let out = color;
@@ -701,7 +720,7 @@ function withCardColor(t: ColorTokens, mode: ThemeMode, card: string): ColorToke
 
 export function getColorTokens(mode: ThemeMode, overrides?: ThemeColorOverrides): ColorTokens {
   const base = mode === 'dark' ? darkTheme : lightTheme;
-  if (!overrides) return withChartContrast(withReadableText(base));
+  if (!overrides) return withPageSeparation(withChartContrast(withReadableText(base)), mode);
 
   // `brand`/`accent` are the intent-named aliases for the `primary`/`tertiary` palette slots;
   // `background` isn't a palette swap (the shell applies it as the page background).
@@ -733,7 +752,10 @@ export function getColorTokens(mode: ThemeMode, overrides?: ThemeColorOverrides)
   const themed = Object.keys(swaps).length ? deepReplace(base, swaps) : base;
   const readable = withReadableText(themed);
   // Cards are their own colour now, not a wash of the accent: white / dark grey unless `card` is set.
-  return withChartContrast(overrides.card ? withCardColor(readable, mode, overrides.card) : readable);
+  return withPageSeparation(
+    withChartContrast(overrides.card ? withCardColor(readable, mode, overrides.card) : readable),
+    mode,
+  );
 }
 
 /**
@@ -751,7 +773,10 @@ export function resolveBackground(
   if (mode === 'dark') {
     return brandBg ? mix(brandBg, '#000000', DARK_BG_DARKEN) : base;
   }
-  return brandBg ?? base;
+  if (!brandBg) return base;
+  // A study's own page gets the same edge against its cards as the default does.
+  const tokens = getColorTokens('light', theme?.brandColors);
+  return separateFromCard(brandBg, tokens.card.stats.background, tokens.navbar.surface.background);
 }
 
 /**
@@ -909,6 +934,14 @@ export function calendarRailColor(headerBackground: string, accent: string): str
  * same magic numbers aren't repeated (and don't drift) across every component that
  * happens to need a 9px gap or a pill-shaped badge.
  */
+/**
+ * A corner radius grown with the reader's text size (capped as text is), for a surface that grows with
+ * its text. Read at module load, like the card heights: a text-size change lands on the next launch.
+ */
+export function scaledRadius(radius: number): number {
+  return Math.round(radius * Math.min(PixelRatio.getFontScale(), MAX_FONT_SCALE));
+}
+
 /** A small card's fixed chrome: padding top and bottom, plus the gap between title and value. */
 const CARD_SMALL_CHROME = 16 * 2 + 9;
 /** The text it has to fit — a 12/16 title and a 36 value — both of which scale with the text size. */
@@ -947,7 +980,7 @@ export const layout = {
     return this.cardHeightSmall * 2 + this.gap;
   },
   /** Caption-sized text (badges, pills, "Keep it up!"/"See All", last-synced label). */
-  captionFontSize: 10,
+  captionFontSize: 12,
   /** Section/heading-sized text ("My Activity", "My Tasks", back-navigation titles). */
   headingFontSize: 16,
   /**
@@ -956,14 +989,24 @@ export const layout = {
    * "My Activity"/"My Tasks" — so headings use this slightly taller line box on both platforms.
    */
   headingLineHeight: 20,
-  /** Corner radius for pill-shaped chips, badges, and buttons. */
-  radiusPill: 24,
+  /**
+   * Corner radius for pill-shaped chips, badges, and buttons: fully round at any height, so a button
+   * made taller by larger text stays a pill (a radius is capped at half the shorter side).
+   */
+  radiusPill: 999,
   /** The page's own horizontal inset — what a full-bleed row has to widen back out over. */
   pageGutter: 15,
-  /** Corner radius for card surfaces — every card in the app shares it. */
-  radiusCard: 24,
+  /**
+   * Corner radius for card surfaces — every card in the app shares it. Grows with the text size, as
+   * the cards do, so a card made larger by bigger text keeps its proportions (see `scaledRadius`).
+   */
+  get radiusCard(): number {
+    return scaledRadius(24);
+  },
   /** Corner radius for non-card elements at a card's scale: a navbar tab, a chart bar, a tooltip. */
-  radiusControl: 12,
+  get radiusControl(): number {
+    return scaledRadius(12);
+  },
   /** Corner radius for a full screen / page (the app frame + sliding overlays), so pages read as
    *  rounded cards — including as they slide over one another. Tune to match the device screen. */
   radiusScreen: 40,

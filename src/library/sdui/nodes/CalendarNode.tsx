@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { GRAPHIC_MAX_FONT_SCALE } from '../../../theme/fontScaling';
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import ArrowRightIcon from '../../../theme/icons/arrowright.svg';
@@ -233,6 +234,7 @@ export function CalendarNode({ context }: NodeProps) {
                   <View style={styles.dayCircle}>
                     <Text
                       style={[styles.dayLetter, { color: dayText }, !inRange && styles.dayLetterDisabled]}
+                      maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}
                     >
                       {DAY_LETTERS[i]}
                     </Text>
@@ -386,11 +388,10 @@ const styles = StyleSheet.create({
   },
   dayLetter: {
     fontSize: 18,
-    // Line height == circle height so the single glyph sits dead-center in the circle. A single
-    // centered child (like the app's other round badges) also keeps Android rounding the background
-    // as a circle rather than a square. textAlign centers horizontally; no letterSpacing so a lone
-    // char isn't nudged off-center by trailing advance.
-    lineHeight: 36,
+    // Centred by the circle, with no line height of its own: tied to the circle's 36, it scaled with
+    // the phone's text size past the circle and pushed the letter down. A single centred child also
+    // keeps Android rounding the background as a circle; no letterSpacing, so a lone letter isn't
+    // nudged off-centre by its trailing advance.
     textAlign: 'center',
     color: DAY_TEXT,
     fontFamily: fontFamily.regular,

@@ -5,6 +5,7 @@ import {
   cardShadow,
   getColorTokens,
   layout,
+  scaledRadius,
   textStyle,
   withAlpha,
   type ThemeColorOverrides,
@@ -81,7 +82,7 @@ export function AddDeviceModal({
                   <ArrowUpRightIcon width={18} height={18} color={withAlpha(brand, 0.6)} />
                 </View>
                 <DeviceDisc kind={device.kind} size={46} background={brand} color={tokens.button.icon} />
-                <Text style={[styles.tileName, { color: text }]} numberOfLines={1}>
+                <Text style={[styles.tileName, { color: text }]}>
                   {device.name}
                 </Text>
               </Pressable>
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: scaledRadius(20),
   },
   pressed: {
     transform: [{ scale: 0.98 }],
