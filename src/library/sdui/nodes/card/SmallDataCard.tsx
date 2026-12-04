@@ -14,8 +14,12 @@ import type { NodeProps } from '../../types';
 import type { InfoRowSpec } from '../../ModalInfoRow';
 import { CardInfo, headerIcons } from './CardInfo';
 import { openDataDetail } from './DataDetail';
+import { MetricGlyph, metricStyle } from './metricStyle';
 
 /** `size: "small"` on a data card: one grid column wide, as tall as a large stat card. */
+/** A small card's width outside a grid (Figma's standalone 1×1). */
+const SMALL_CARD_WIDTH = 176;
+
 export function isSmall(node: NodeProps['node']): boolean {
   return node.size === 'small';
 }
@@ -32,7 +36,9 @@ export const SQUARE_SMALL_TYPES = new Set([
 export const CARD_HEADER_HEIGHT = 28;
 /** The square data wheel's ring, sized so header, gap and ring fill the card as the others do. */
 export const WHEEL_RING_SIZE = 126;
-export const WHEEL_RING_STROKE = 16;
+export const WHEEL_RING_STROKE = 22;
+/** The large (side-by-side) data wheel's stroke, the same share of its 142pt ring. */
+export const WHEEL_RING_STROKE_LARGE = 24;
 
 /**
  * The height every square card shares, the data wheel included. The larger of the stat-card height
@@ -49,6 +55,8 @@ interface SmallDataCardProps {
   context: NodeProps['context'];
   title: string;
   viewPath?: string;
+  /** The card's blueprint node, which the standard detail page is built from. */
+  card?: unknown;
   /** `true` shows the arrow to the card's detail page (see `headerIcons`). */
   showOpenButton?: unknown;
   /** Opens from the ⓘ beside the title, when there's no page to open. */
@@ -70,6 +78,7 @@ export function SmallDataCard({
   context,
   title,
   viewPath,
+  card,
   showOpenButton,
   info,
   infoRows,
@@ -83,27 +92,34 @@ export function SmallDataCard({
   const tokens = getColorTokens(mode, context.theme.brandColors);
   const color = ink ?? tokens.text.primary;
   const { showInfo, showOpen } = headerIcons(info, viewPath, showOpenButton);
+  // As the data wheel: a grid's cell (`fillWidth`, which the grid sets), else Figma's 176 on its own.
+  const fillWidth = (card as { fillWidth?: unknown } | undefined)?.fillWidth === true;
 
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: surface ?? tokens.card.stats.background, minHeight: squareCardHeight() },
+        {
+          backgroundColor: surface ?? tokens.card.stats.background,
+          minHeight: squareCardHeight(),
+          width: fillWidth ? '100%' : SMALL_CARD_WIDTH,
+        },
         cardShadow,
       ]}
     >
       <View style={styles.header}>
         <View style={styles.titleRow}>
-          <Text style={[smallText.small, styles.title, { color }]} numberOfLines={1}>
+          <MetricGlyph style={metricStyle(card as Record<string, unknown> | undefined, context)} />
+          <Text style={[smallText.small, styles.title, { color }]}>
             {title}
           </Text>
-          {showInfo && info && <CardInfo title={title} info={info} color={withAlpha(color, 0.55)} context={context} rows={infoRows} />}
+          {showInfo && info && <CardInfo title={title} info={info} color={withAlpha(color, 0.55)} context={context} rows={infoRows} card={card as Record<string, unknown> | undefined} />}
         </View>
         {showOpen && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Open ${title}`}
-            onPress={() => openDataDetail(context, title, viewPath)}
+            onPress={() => openDataDetail(context, title, viewPath, card)}
             hitSlop={8}
             style={({ pressed }) => [
               styles.open,
@@ -137,7 +153,6 @@ export const smallText = StyleSheet.create({
 
 const styles = StyleSheet.create({
   card: {
-    width: '100%',
     gap: layoutTokens.gap,
     padding: layoutTokens.cardPadding,
     borderRadius: layoutTokens.radiusCard,

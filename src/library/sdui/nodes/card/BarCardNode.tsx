@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { GRAPHIC_MAX_FONT_SCALE } from '../../../../theme/fontScaling';
 import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -10,6 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Line } from 'react-native-svg';
 import ArrowRightIcon from '../../../../theme/icons/arrowright.svg';
+import MoonIcon from '../../../../theme/icons/moon.svg';
+import SunIcon from '../../../../theme/icons/sun.svg';
 import {
   DEFAULT_ACCENT,
   cardShadow,
@@ -20,14 +23,19 @@ import {
   withAlpha,
   type ThemeMode,
 } from '../../../../theme/theme';
-import { useDataRange, useRangedNode, type DataRange } from '../../dataRange';
+import { useDataOffset, useDataRange, useRangedNode, type DataRange } from '../../dataRange';
 import { RisingText, useRiseStyle } from '../../RisingText';
 import { useScrollLock } from '../../ScrollLockContext';
 import type { NodeProps } from '../../types';
 import { SmallDataCard, isSmall, smallText } from './SmallDataCard';
 import { CardInfo, headerIcons } from './CardInfo';
+import { SummaryPill } from './SummaryPill';
+import { isStressCard, stressColor } from './stressColor';
+import { CardStats, seriesStats } from './cardStats';
+import { NIGHT_AXIS_HEIGHT, NIGHT_ROW, NightRows, nightClock, parseNights } from './SleepNights';
 import { openDataDetail } from './DataDetail';
 import { CardEmpty, emptyCopy } from './CardEmpty';
+import { MetricGlyph, metricStyle, type MetricStyle } from './metricStyle';
 import { asleepMinutes, parseStages, type SleepStage, type StagePeriod } from './SleepStagesRing';
 import {
   STAGE_LABELS,
@@ -48,7 +56,6 @@ import {
   formatNumber,
   headlineValue,
   niceTicks,
-  pillText,
   pointLabel,
   valueLabel,
   xLabels,
@@ -65,15 +72,32 @@ const ENTER_MS = 320;
 const ENTER_SHIFT = 6;
 /** Bars other than the one being dragged over recede to this. */
 const IDLE_BAR_OPACITY = 0.45;
+/** Room for an x label ("W4", "18"), centred under its bar. */
+const LABEL_WIDTH = 32;
+/** The sun that marks first use, in both themes. */
+const SUN_COLOR = '#F2B33D';
+const MARKER_SIZE = 12;
+
+/**
+ * A plain bar's colour and a highlighted one's: the blueprint's `barColor` if it names one, else a
+ * metric's own colour (phone use), else the brand.
+ */
+function plainColors(node: Record<string, unknown>, colorOf: Record<BarColor, string>, metric: MetricStyle | null) {
+  const own = metric && node.barColor == null;
+  return {
+    plain: own ? metric.ink : colorOf[plainBarColor(node.barColor)],
+    highlight: own ? metric.deep : colorOf.brand,
+  };
+}
 
 /** The colours a bar or a stacked segment can take, named by role rather than value. The sleep
  * stages' own colours are here too, so a stage looks the same on every sleep chart. */
-type BarColor = 'brand' | 'brandSoft' | 'accent' | 'accentSoft' | 'muted' | SleepStage;
+export type BarColor = 'brand' | 'brandSoft' | 'accent' | 'accentSoft' | 'muted' | SleepStage;
 const BAR_COLORS: BarColor[] = ['brand', 'brandSoft', 'accent', 'accentSoft', 'muted', 'deep', 'rem', 'light', 'awake'];
 /** Stacked segments with no colours given, bottom up: Deep, Light, REM, Awake. */
 const DEFAULT_SEGMENT_COLORS: BarColor[] = ['brand', 'brandSoft', 'accent', 'accentSoft'];
 
-interface Segment {
+export interface Segment {
   label: string;
   color: BarColor;
 }
@@ -106,6 +130,10 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
     brandColors?.brand ?? tokens.button.background,
     brandColors?.accent ?? DEFAULT_ACCENT,
   );
+  const { plain, highlight: highlightColor } = plainColors(node, colorOf, metricStyle(blueprintNode, context));
+  const mode: ThemeMode = context.colorScheme ?? 'light';
+  const summary = typeof node.summary === 'string' ? node.summary : '';
+  const stress = isStressCard(blueprintNode);
 
   const title = typeof node.title === 'string' ? node.title : 'Bars';
   const unit = typeof node.unit === 'string' ? node.unit : '';
@@ -120,12 +148,18 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
   );
   const totals = bars.map((bar) => bar.reduce((sum, v) => sum + v, 0));
   // A night's stages in order (Day only) draw as a timeline rather than one bar, under time asleep.
-  const { stages } = nightOf(node, range);
-  const empty = bars.length === 0 && stages.length <= 1 ? emptyCopy(node, title, range, { small: true }) : null;
+  const { stages, bedtime } = useNight(node, range);
+  const nightSpan =
+    stages.length > 0 && bedtime != null
+      ? `${clockLabel(bedtime)} – ${clockLabel(bedtime + stages.reduce((sum, p) => sum + p.minutes, 0))}`
+      : null;
+  const empty = isEmpty(node, bars.length === 0 && stages.length === 0)
+    ? emptyCopy(node, title, range, { small: true })
+    : null;
   const value =
     typeof node.value === 'number'
       ? node.value
-      : stages.length > 1
+      : stages.length > 0
         ? asleepMinutes(stages)
         : headlineValue(totals, range, aggregate);
   const format = (v: number) => (duration ? formatDuration(v) : formatNumber(v));
@@ -139,6 +173,7 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
     <SmallDataCard
       context={context}
       title={title}
+      card={blueprintNode}
       viewPath={typeof node.viewPath === 'string' && node.viewPath ? node.viewPath : undefined}
       showOpenButton={node.showOpenButton}
       info={typeof node.info === 'string' && node.info ? node.info : undefined}
@@ -146,15 +181,17 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
       accessibilityLabel={`${title}, ${PERIOD_LABELS[range]}${periodLabel ? `, ${periodLabel}` : ''}: ${empty ? `${empty.headline}. ${empty.message}` : `${value != null ? format(value) : 'no data'}${!duration && unit ? ` ${unit}` : ''}`}`}
       value={
         empty ? (
-          <Text style={[smallText.small, { color: text }]}>
-            {PERIOD_LABELS[range]}
-          </Text>
+          <Text style={[smallText.small, { color: text }]}>{PERIOD_LABELS[range]}</Text>
         ) : value != null && (
-          <View style={smallText.valueRow}>
-            <RisingText style={[smallText.value, { color: text }]} numberOfLines={1}>
-              {format(value)}
-            </RisingText>
-            {!duration && !!unit && <Text style={[smallText.small, { color: text }]}>{unit}</Text>}
+          <View>
+            <View style={smallText.valueRow}>
+              <RisingText style={[smallText.value, { color: text }]} numberOfLines={1}>
+                {format(value)}
+              </RisingText>
+              {!duration && !!unit && <Text style={[smallText.small, { color: text }]}>{unit}</Text>}
+            </View>
+            {/* When the night began and ended, under its length. */}
+            {nightSpan && <Text style={[smallText.small, { color: withAlpha(text, 0.6) }]}>{nightSpan}</Text>}
           </View>
         )
       }
@@ -166,12 +203,18 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
           style={[styles.smallPlot, enterStyle]}
           onLayout={(e) => setPlotHeight(e.nativeEvent.layout.height)}
         >
-          {stages.length > 1 ? (
-            // Out of flow, so the timeline sized from this view can't push it taller.
-            <View style={StyleSheet.absoluteFill}>
-              {plotHeight > 0 && (
-                <SleepTimeline stages={stages} colors={stageColors(colorOf)} text={text} height={plotHeight} compact />
-              )}
+          {stages.length > 0 ? (
+            // Figma 5003:2647: the night as each stage's share, then the card's line about it.
+            <View style={styles.smallNight}>
+              <View style={styles.stageShares}>
+                {SHARE_ORDER.map((stage) => {
+                  const minutes = stages.reduce((sum, p) => (p.stage === stage ? sum + p.minutes : sum), 0);
+                  return minutes > 0 ? (
+                    <View key={stage} style={[styles.stageShare, { flex: minutes, backgroundColor: stageColors(colorOf)[stage] }]} />
+                  ) : null;
+                })}
+              </View>
+              {!!summary && <Text style={[smallText.small, { color: text }]}>{summary}</Text>}
             </View>
           ) : (
             plotHeight > 0 && (
@@ -196,7 +239,14 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
                         <View
                           style={[
                             StyleSheet.absoluteFill,
-                            { backgroundColor: colorOf[highlight.has(i) ? 'brand' : plainBarColor(node.barColor)] },
+                            {
+                              // Stress takes its reading's colour: blue when low, red when high.
+                              backgroundColor: stress
+                                ? stressColor(totals[i], mode)
+                                : highlight.has(i)
+                                  ? highlightColor
+                                  : plain,
+                            },
                           ]}
                         />
                       )}
@@ -213,9 +263,14 @@ function SmallBarCard({ node: blueprintNode, context }: NodeProps) {
 }
 
 /** The night a sleep card draws under Day: the blueprint's own `stages` and `bedtime`. */
-function nightOf(node: Record<string, unknown>, range: DataRange) {
+export function useNight(node: Record<string, unknown>, range: DataRange) {
   if (range !== 'day') return { stages: [] as StagePeriod[], bedtime: undefined as number | undefined };
   return { stages: parseStages(node.stages), bedtime: parseClock(node.bedtime) };
+}
+
+/** Nothing for the period: the blueprint gives nothing, or says so with `noData`. */
+function isEmpty(node: Record<string, unknown>, blueprintEmpty: boolean): boolean {
+  return blueprintEmpty || node.noData === true;
 }
 
 function barColors(mode: ThemeMode, text: string, brand: string, accent: string): Record<BarColor, string> {
@@ -234,6 +289,8 @@ function stageColors(colorOf: Record<BarColor, string>): Record<SleepStage, stri
 }
 
 const STAGE_COLORS: BarColor[] = ['deep', 'rem', 'light', 'awake'];
+/** The small card's night, left to right (Figma 5003:2647). */
+const SHARE_ORDER: SleepStage[] = ['deep', 'light', 'rem', 'awake'];
 
 /** The sleep stages explained under the ⓘ, on a card that shows sleep (a night, or stage-coloured parts). */
 function stageInfo(node: Record<string, unknown>, segments: Segment[]): InfoRowSpec[] | undefined {
@@ -253,6 +310,10 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
   const brand = brandColors?.brand ?? tokens.button.background;
   const accent = brandColors?.accent ?? DEFAULT_ACCENT;
   const colorOf = barColors(mode, text, brand, accent);
+  const metric = metricStyle(blueprintNode, context);
+  const { plain, highlight: highlightColor } = plainColors(node, colorOf, metric);
+  const stress = isStressCard(blueprintNode);
+  const back = useDataOffset();
 
   const title = typeof node.title === 'string' ? node.title : 'Bars';
   const unit = typeof node.unit === 'string' ? node.unit : '';
@@ -275,9 +336,13 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
   const labels = xLabels(range, bars.length, node.labels);
   // A night's stages in order (Day only) draw as a timeline: one stacked bar can't show when each
   // stage happened.
-  const { stages, bedtime } = nightOf(node, range);
-  const timeline = stages.length > 1;
-  const empty = bars.length === 0 && !timeline ? emptyCopy(node, title, range) : null;
+  const { stages, bedtime } = useNight(node, range);
+  const timeline = stages.length > 0;
+  const empty = isEmpty(node, bars.length === 0 && !timeline) ? emptyCopy(node, title, range) : null;
+  // Week and Month for sleep with each night's times (`nights`): a row per night from bedtime to wake,
+  // split by its stages, in place of the stacked bars.
+  const nights = !timeline && stacked ? parseNights(node.nights) : [];
+  const nightRows = nights.length > 0 && nights.length === bars.length;
   // Dragging moves over the periods as drawn, so what's named is what's lit.
   const drawn = smoothStages(stages);
   const starts = stageStarts(drawn);
@@ -305,7 +370,9 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
       ? bedtime != null
         ? `${clockLabel(bedtime + starts[activeIndex])}–${clockLabel(bedtime + starts[activeIndex] + scrubStage.minutes)}`
         : null
-      : pointLabel(range, activeIndex, bars.length, node.labels);
+      : nightRows
+        ? `${pointLabel(range, activeIndex, bars.length, node.labels)}, ${nightClock(nights[activeIndex].bed)}–${nightClock(nights[activeIndex].wake)}`
+        : pointLabel(range, activeIndex, bars.length, node.labels);
   const format = (v: number) => (duration ? formatDuration(v) : formatNumber(v));
 
   // From 0, as a bar's height is its size. Durations tick in whole hours or round minutes.
@@ -319,6 +386,16 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
   const slot = bars.length > 0 ? plotWidth / bars.length : 0;
   const barWidth = Math.max(2, slot - gap);
   const radius = Math.min(bars.length > 12 ? 3 : 8, barWidth / 2);
+
+  // Small marks over the bars: phone use's first use (a sun) and, on a finished day, its last (a moon);
+  // sleep's latest night (a moon).
+  const firstFilled = totals.findIndex((t) => t > 0);
+  const markers: { index: number; kind: 'sun' | 'moon' }[] =
+    metric?.kind === 'phone' && range === 'day' && !stacked && firstFilled >= 0
+      ? [{ index: firstFilled, kind: 'sun' }, ...(back > 0 && lastFilled > firstFilled ? [{ index: lastFilled, kind: 'moon' as const }] : [])]
+      : metric?.kind === 'sleep' && range !== 'day' && lastFilled >= 0
+        ? [{ index: lastFilled, kind: 'moon' }]
+        : [];
 
   // A new period's bars fade and rise in, as the trend card's line does.
   const reduceMotion = useReducedMotion();
@@ -349,6 +426,7 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
     setLocked,
     tick,
     indexAt: (fraction: number, n: number) => Math.floor(fraction * n),
+    rows: false,
   });
   live.current = {
     ...live.current,
@@ -359,12 +437,15 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
     tick,
     // Bars share the width evenly; a stage is as wide as it was long.
     indexAt: timeline ? (fraction) => stageIndexAt(drawn, fraction) : (fraction, n) => Math.floor(fraction * n),
+    // Night rows are picked down the card, a row each, rather than across it.
+    rows: nightRows,
   };
   const scrubResponder = useMemo(() => {
-    const pick = (x: number) => {
-      const { width, count, lastPickable, index, indexAt } = live.current;
-      if (width <= 0 || lastPickable < 0) return;
-      const next = Math.min(lastPickable, Math.max(0, indexAt(x / width, count)));
+    const pick = (x: number, y: number) => {
+      const { width, count, lastPickable, index, indexAt, rows } = live.current;
+      if (lastPickable < 0 || (!rows && width <= 0)) return;
+      const at = rows ? Math.floor((y - NIGHT_AXIS_HEIGHT) / NIGHT_ROW) : indexAt(x / width, count);
+      const next = Math.min(lastPickable, Math.max(0, at));
       if (next === index) return;
       live.current.index = next;
       live.current.tick();
@@ -381,9 +462,9 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: (e) => {
         live.current.setLocked(true);
-        pick(e.nativeEvent.locationX);
+        pick(e.nativeEvent.locationX, e.nativeEvent.locationY);
       },
-      onPanResponderMove: (e) => pick(e.nativeEvent.locationX),
+      onPanResponderMove: (e) => pick(e.nativeEvent.locationX, e.nativeEvent.locationY),
       onPanResponderRelease: release,
       onPanResponderTerminate: release,
     });
@@ -391,35 +472,40 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
 
   return (
     <View style={[styles.card, { backgroundColor: tokens.card.stats.background }, cardShadow]}>
-      <View style={styles.header}>
-        <View style={styles.titleRow}>
-          <Text style={[styles.small, styles.title, { color: text }]} numberOfLines={1}>
-            {title}
-          </Text>
-          {showInfo && info && <CardInfo
-              title={title}
-              info={info}
-              color={muted}
-              context={context}
-              rows={stageInfo(node, segments)}
-            />}
+      {/* The detail page shows the card under its own title, so it can leave its header off. */}
+      {blueprintNode.header !== false && (
+        <View style={styles.header}>
+          <View style={styles.titleRow}>
+            <MetricGlyph style={metric} />
+            <Text style={[styles.small, styles.title, { color: text }]}>
+              {title}
+            </Text>
+            {showInfo && info && <CardInfo
+                title={title}
+                info={info}
+                color={muted}
+                context={context}
+                rows={stageInfo(node, segments)}
+                card={blueprintNode}
+              />}
+          </View>
+          {showOpen && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Open ${title}`}
+              onPress={() => openDataDetail(context, title, viewPath, blueprintNode)}
+              hitSlop={8}
+              style={({ pressed }) => [
+                styles.open,
+                { backgroundColor: tokens.card.stats.openBadge },
+                pressed && styles.pressed,
+              ]}
+            >
+              <ArrowRightIcon width={13} height={12} color={tokens.card.stats.openIcon} />
+            </Pressable>
+          )}
         </View>
-        {showOpen && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Open ${title}`}
-            onPress={() => openDataDetail(context, title, viewPath)}
-            hitSlop={8}
-            style={({ pressed }) => [
-              styles.open,
-              { backgroundColor: tokens.card.stats.openBadge },
-              pressed && styles.pressed,
-            ]}
-          >
-            <ArrowRightIcon width={13} height={12} color={tokens.card.stats.openIcon} />
-          </Pressable>
-        )}
-      </View>
+      )}
 
       {empty ? (
         <CardEmpty headline={empty.headline} message={empty.message} color={text} minHeight={BODY_HEIGHT} />
@@ -441,10 +527,25 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
         </View>
       )}
       {!!summary && !empty && (
-        <Text style={[styles.small, { color: text }]}>{pillText(summary)}</Text>
+        <SummaryPill text={summary} metric={metric} context={context} />
       )}
 
-      {empty ? null : timeline ? (
+      {empty ? null : nightRows ? (
+        <Animated.View style={enterStyle}>
+          <NightRows
+            nights={nights}
+            text={text}
+            week={plain}
+            latest={highlightColor}
+            parts={bars}
+            partColors={segments.map((segment) => colorOf[segment.color])}
+            title={title}
+            activeIndex={scrubbing ? activeIndex : null}
+            idleOpacity={IDLE_BAR_OPACITY}
+            panHandlers={scrubResponder.panHandlers}
+          />
+        </Animated.View>
+      ) : timeline ? (
         <Animated.View
           style={enterStyle}
           accessible
@@ -460,6 +561,7 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
             start={bedtime}
             activeIndex={scrubbing ? activeIndex : null}
             idleOpacity={IDLE_BAR_OPACITY}
+            markers={metric?.kind === 'sleep' ? { moon: metric.glyph, sun: SUN_COLOR } : undefined}
             onPlotWidth={setPlotWidth}
             panHandlers={scrubResponder.panHandlers}
           />
@@ -472,7 +574,7 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
         >
           <View style={styles.axis}>
             {[...ticks].reverse().map((t) => (
-              <Text key={t} style={[styles.tick, { color: muted, top: yFor(t) - 6 }]}>
+              <Text key={t} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE} style={[styles.tick, { color: muted, top: yFor(t) - 6 }]}>
                 {duration ? formatDurationTick(t, scaleTop) : formatNumber(t)}
               </Text>
             ))}
@@ -529,10 +631,38 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
                         <View
                           style={[
                             StyleSheet.absoluteFill,
-                            { backgroundColor: colorOf[highlight.has(i) ? 'brand' : plainBarColor(node.barColor)] },
+                            {
+                              // Stress takes its reading's colour: blue when low, red when high.
+                              backgroundColor: stress
+                                ? stressColor(totals[i], mode)
+                                : highlight.has(i)
+                                  ? highlightColor
+                                  : plain,
+                            },
                           ]}
                         />
                       )}
+                    </View>
+                  );
+                })}
+
+              {plotWidth > 0 &&
+                markers.map(({ index, kind }) => {
+                  const Icon = kind === 'sun' ? SunIcon : MoonIcon;
+                  return (
+                    <View
+                      key={kind}
+                      pointerEvents="none"
+                      style={[
+                        styles.marker,
+                        { left: index * slot + slot / 2 - MARKER_SIZE / 2, top: yFor(totals[index]) - MARKER_SIZE - 3 },
+                      ]}
+                    >
+                      <Icon
+                        width={MARKER_SIZE}
+                        height={MARKER_SIZE}
+                        color={kind === 'sun' ? SUN_COLOR : (metric?.glyph ?? text)}
+                      />
                     </View>
                   );
                 })}
@@ -552,20 +682,27 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
               )}
             </View>
 
+            {/* Each label centred under its bar in a fixed slot, so a day's 24 narrow bars don't squeeze "18" to "1…". */}
             <View style={styles.labels}>
-              {labels.map((label, i) => (
-                <Text
-                  key={i}
-                  style={[
-                    styles.label,
-                    i === (scrubbing ? activeIndex : labels.length - 1)
-                      ? [styles.labelNow, { color: text }]
-                      : { color: muted },
-                  ]}
-                >
-                  {label}
-                </Text>
-              ))}
+              {plotWidth > 0 &&
+                labels.map((label, i) =>
+                  label ? (
+                    <Text
+                      key={i}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}
+                      style={[
+                        styles.label,
+                        { left: (i + 0.5) * slot - LABEL_WIDTH / 2 },
+                        i === (scrubbing ? activeIndex : labels.length - 1)
+                          ? [styles.labelNow, { color: text }]
+                          : { color: muted },
+                      ]}
+                    >
+                      {label}
+                    </Text>
+                  ) : null,
+                )}
             </View>
           </Animated.View>
         </View>
@@ -583,6 +720,21 @@ function BarCard({ node: blueprintNode, context }: NodeProps) {
         </View>
       )}
 
+      {/* `stats: true`: the period's figures under the chart (average, most and least, or the total). */}
+      {blueprintNode.stats === true && !empty && !timeline && (
+        <CardStats
+          stats={seriesStats(
+            totals.map((t, i) => (i <= lastFilled ? t : null)),
+            'bar',
+            range,
+            aggregate,
+            duration,
+            node.labels,
+            (v) => (duration ? formatDuration(v) : `${formatNumber(v)}${unit ? ` ${unit}` : ''}`),
+          )}
+          text={text}
+        />
+      )}
     </View>
   );
 }
@@ -593,7 +745,7 @@ function plainBarColor(raw: unknown): BarColor {
 }
 
 /** Each bar as its parts, bottom up: a plain number is a bar of one. */
-function parseBars(raw: unknown): number[][] {
+export function parseBars(raw: unknown): number[][] {
   if (!Array.isArray(raw)) return [];
   return raw.map((bar) =>
     Array.isArray(bar)
@@ -605,7 +757,7 @@ function parseBars(raw: unknown): number[][] {
 }
 
 /** The stacked segments' names and colours; any left unnamed fall back to the default order. */
-function parseSegments(raw: unknown, count: number): Segment[] {
+export function parseSegments(raw: unknown, count: number): Segment[] {
   const given = Array.isArray(raw) ? raw : [];
   return Array.from({ length: count }, (_, i) => {
     const entry = given[i] as { label?: unknown; color?: unknown } | string | undefined;
@@ -689,7 +841,7 @@ const styles = StyleSheet.create({
     height: PLOT_HEIGHT,
   },
   tick: {
-    ...textStyle(10, 12, 'regular'),
+    ...textStyle(11, 14, 'regular'),
     position: 'absolute',
     right: 0,
     textAlign: 'right',
@@ -713,18 +865,36 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     flexDirection: 'column-reverse',
   },
+  marker: {
+    position: 'absolute',
+  },
   labels: {
-    flexDirection: 'row',
+    height: 17,
   },
   label: {
-    ...textStyle(10, 12, 'regular'),
-    flex: 1,
+    ...textStyle(11, 14, 'regular'),
+    position: 'absolute',
+    width: LABEL_WIDTH,
     textAlign: 'center',
   },
-  labelNow: { ...textStyle(10, 12, 'bold'), fontWeight: '700' },
+  labelNow: { ...textStyle(11, 14, 'bold'), fontWeight: '700' },
   smallPlot: {
     flex: 1,
     minHeight: 32,
+  },
+  smallNight: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    gap: 10,
+  },
+  stageShares: {
+    flexDirection: 'row',
+    gap: 2,
+  },
+  // As thick as the steps goal bar, so the two small cards match.
+  stageShare: {
+    height: 16,
+    borderRadius: 8,
   },
   smallBars: {
     flexDirection: 'row',
@@ -751,5 +921,5 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 2,
   },
-  legendLabel: textStyle(10, 12, 'regular'),
+  legendLabel: textStyle(12, 16, 'regular'),
 });

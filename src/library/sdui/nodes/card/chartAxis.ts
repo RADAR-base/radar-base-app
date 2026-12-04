@@ -187,3 +187,26 @@ export function compactNumber(value: number): string {
   }
   return formatNumber(value);
 }
+
+/** A range chart's reading: its low, its average and its high. */
+export interface Span {
+  low: number;
+  mid: number;
+  high: number;
+}
+
+/** `[low, average, high]`, `{ low, value, high }`, or a plain number (all three the same); else null. */
+export function spanOf(raw: unknown): Span | null {
+  if (typeof raw === 'number') return { low: raw, mid: raw, high: raw };
+  if (Array.isArray(raw) && raw.length === 3 && raw.every((v) => typeof v === 'number')) {
+    const [a, mid, b] = raw as number[];
+    return { low: Math.min(a, b, mid), mid, high: Math.max(a, b, mid) };
+  }
+  if (raw && typeof raw === 'object') {
+    const { low, value, high } = raw as { low?: unknown; value?: unknown; high?: unknown };
+    if (typeof low === 'number' && typeof value === 'number' && typeof high === 'number') {
+      return { low: Math.min(low, value), mid: value, high: Math.max(high, value) };
+    }
+  }
+  return null;
+}

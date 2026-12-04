@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
+import { GRAPHIC_MAX_FONT_SCALE } from '../../../../theme/fontScaling';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { Easing, useSharedValue, withTiming } from 'react-native-reanimated';
 import ArrowRightIcon from '../../../../theme/icons/arrowright.svg';
@@ -11,19 +12,27 @@ import {
   sleepStageColors,
   withAlpha,
 } from '../../../../theme/theme';
-import { ProgressRing, RING_SIZE, RING_STROKE } from '../../ProgressRing';
+import { ProgressRing, RING_SIZE } from '../../ProgressRing';
 import { useDashboardData } from '../../useDashboardData';
-import { useRangedNode } from '../../dataRange';
+import { useDataRange, useRangedNode } from '../../dataRange';
 import { isLocalMetric, useLocalMetric } from '../../useLocalMetric';
 import { useRiseStyle } from '../../RisingText';
 import type { DashboardWidgetConfig } from '../../../../types';
 import type { NodeProps } from '../../types';
 import { formatDuration } from './chartAxis';
 import { SleepStagesRing, asleepMinutes, describeNight, parseStages } from './SleepStagesRing';
-import { CARD_HEADER_HEIGHT, WHEEL_RING_SIZE, WHEEL_RING_STROKE, squareCardHeight } from './SmallDataCard';
+import { CardEmpty, emptyCopy } from './CardEmpty';
+import {
+  CARD_HEADER_HEIGHT,
+  WHEEL_RING_SIZE,
+  WHEEL_RING_STROKE,
+  WHEEL_RING_STROKE_LARGE,
+  squareCardHeight,
+} from './SmallDataCard';
 import { CardInfo, headerIcons } from './CardInfo';
 import { openDataDetail } from './DataDetail';
 import { sleepStageInfoRows } from './SleepTimeline';
+import { MetricGlyph, metricStyle } from './metricStyle';
 
 /** The ring's sweep to a new figure, matching the number's count. */
 const RING_TIMING = { duration: 450, easing: Easing.out(Easing.cubic) };
@@ -76,9 +85,24 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
   const showTotal = node.showTotal === true;
   const viewPath = typeof node.viewPath === 'string' ? node.viewPath : undefined;
   const info = typeof node.info === 'string' && node.info ? node.info : undefined;
+  // Label and value rows beside a large ring, in place of its title (Figma 4878:2187).
+  const facts = parseFacts(node.facts);
+  // A set colour for a measure that isn't a goal, in place of the red/amber/green by fill: a colour, or "brand".
+  const fixedColor = typeof node.ringColor === 'string' && node.ringColor ? node.ringColor : undefined;
+  const ringBrand = context.theme.brandColors?.brand ?? getColorTokens(context.colorScheme ?? 'light', context.theme.brandColors).button.background;
   // As the data cards: the arrow with `showOpenButton: true` (or a `viewPath`), else the ⓘ.
   const { showInfo, showOpen: showOpenButton } = headerIcons(info, viewPath, node.showOpenButton);
-  const inlineValue = typeof node.value === 'number' ? node.value : undefined;
+  // A sleep score (`sleepScore: { values }`, the Sleep page's too): last night under Day, else the average night.
+  const range = useDataRange();
+  const scores = scoreValues(node.sleepScore);
+  const inlineValue =
+    typeof node.value === 'number'
+      ? node.value
+      : scores.length > 0
+        ? range === 'day'
+          ? scores[scores.length - 1]
+          : Math.round(scores.reduce((s, v) => s + v, 0) / scores.length)
+        : undefined;
   /**
    * Whether the ring sits *above* its text rather than beside it.
    *
@@ -115,18 +139,20 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
   const local = useLocalMetric(metric);
   const statValue = local ? local.value : dashValue;
   const target = targetProp ?? local?.target ?? 100;
-  const valueText = `${Math.round(statValue)}`;
+  const valueText = Math.round(statValue).toLocaleString();
   // A new figure (e.g. the data filter changing period) rises into place.
   const valueRise = useRiseStyle(valueText);
   // With `showTotal`, the ring shows the value big with a small "out of N" beneath it (e.g. 3 /
   // "out of 4") instead of a "3/4" fraction.
-  const totalText = showTotal ? `out of ${Math.round(target)}` : undefined;
+  const totalText = showTotal ? `out of ${Math.round(target).toLocaleString()}` : undefined;
 
   const percent = Math.max(0, Math.min(100, (statValue / target) * 100));
   const wheelState = stateForPercent(percent, reverse);
 
   const tokens = getColorTokens(context.colorScheme ?? 'light', context.theme.brandColors);
-  const ringColor = tokens.dataWheel[wheelState];
+  // A metric's wheel (a sleep score) is its own colour, never red/amber/green; `ringColor` still wins.
+  const look = metricStyle(blueprintNode, context);
+  const ringColor = (fixedColor === 'brand' ? ringBrand : fixedColor) ?? look?.glyph ?? tokens.dataWheel[wheelState];
   // Starts at its figure, then sweeps to each new one (the filter changing period).
   const ringProgress = useSharedValue(percent / 100);
   useEffect(() => {
@@ -136,14 +162,21 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
   const brandColors = context.theme.brandColors;
   const brand = brandColors?.brand ?? tokens.button.background;
   const sleepValue = stages.length > 0 ? formatDuration(inlineValue ?? asleepMinutes(stages)) : '–';
+  // The blueprint says there's nothing (`noData`): the ring's room says so, at the ring's size.
+  const empty = node.noData === true;
 
   // In a square card the ring shrinks to fit the same header and gap as the small data cards.
   const ringSize = stacked ? WHEEL_RING_SIZE : RING_SIZE;
-  const ringStroke = stacked ? WHEEL_RING_STROKE : RING_STROKE;
+  const ringStroke = stacked ? WHEEL_RING_STROKE : WHEEL_RING_STROKE_LARGE;
   const ringBox = { width: ringSize, height: ringSize };
-  const valueWidth = { maxWidth: ringSize - ringStroke * 2 - 8 };
+  // The figure stays inside the ring's hole: 80% of its width leaves the rounded edges clear.
+  const valueWidth = { maxWidth: Math.round((ringSize - ringStroke * 2) * 0.8) };
 
-  const wheel = sleep ? (
+  const wheel = empty ? (
+    <View style={[styles.ringWrapper, ringBox]}>
+      <CardEmpty headline={emptyCopy(node, title, 'day', { small: true }).headline} color={tokens.text.primary} small />
+    </View>
+  ) : sleep ? (
     <View accessible accessibilityLabel={`${title}: ${sleepValue} asleep. ${describeNight(stages)}`}>
       <SleepStagesRing
         stages={stages}
@@ -165,6 +198,7 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
             style={[styles.ringValue, valueWidth, { color: tokens.text.primary }]}
             numberOfLines={1}
             adjustsFontSizeToFit
+            maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}
           >
             {valueText}
           </Text>
@@ -173,6 +207,8 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
           <Text
             style={[styles.ringSubValue, valueWidth, { color: tokens.card.stats.description }]}
             numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}
           >
             {totalText}
           </Text>
@@ -185,7 +221,7 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
     <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={`Open ${title}`}
-      onPress={() => openDataDetail(context, title, viewPath)}
+      onPress={() => openDataDetail(context, title, viewPath, blueprintNode)}
       style={[styles.openBadge, { backgroundColor: tokens.card.stats.openBadge }]}
     >
       <ArrowRightIcon width={13} height={12} color={tokens.card.stats.openIcon} />
@@ -196,7 +232,8 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
   const header = (
     <View style={styles.headerRow}>
       <View style={styles.titleRow}>
-        <Text style={[styles.titleSmall, { color: tokens.text.primary }]} numberOfLines={1}>
+        <MetricGlyph style={look} />
+        <Text style={[styles.titleSmall, { color: tokens.text.primary }]}>
           {title}
         </Text>
         {showInfo && info && (
@@ -206,6 +243,7 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
             color={withAlpha(tokens.text.primary, 0.55)}
             context={context}
             rows={sleep ? sleepStageInfoRows() : undefined}
+            card={blueprintNode}
           />
         )}
       </View>
@@ -217,12 +255,23 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
     return (
       <View style={[styles.card, styles.cardLarge, { backgroundColor: tokens.card.stats.background }]}>
         {header}
-        <View style={styles.largeContentRow}>
+        <View style={[styles.largeContentRow, facts.length > 0 && styles.factsRow]}>
           {wheel}
-          <View style={styles.largeTextBlock}>
-            <Text style={[styles.titleLarge, { color: tokens.text.primary }]}>{title}</Text>
+          <View style={[styles.largeTextBlock, facts.length > 0 && styles.factsBlock]}>
+            {facts.length > 0 ? (
+              facts.map((f) => (
+                <View key={f.label} style={styles.fact}>
+                  <Text style={[styles.factLabel, { color: tokens.text.primary }]}>{f.label}</Text>
+                  <Text style={[styles.factValue, { color: tokens.text.primary }]}>{f.value}</Text>
+                </View>
+              ))
+            ) : (
+              <Text style={[styles.titleLarge, { color: tokens.text.primary }]}>{title}</Text>
+            )}
             {description !== '' && (
-              <Text style={[styles.description, { color: tokens.card.stats.description }]}>{description}</Text>
+              <Text style={[styles.description, facts.length > 0 && styles.factsNote, { color: tokens.card.stats.description }]}>
+                {description}
+              </Text>
             )}
           </View>
         </View>
@@ -245,6 +294,21 @@ export function DataWheelCardNode({ node: blueprintNode, context }: NodeProps) {
       <View style={styles.ringCenter}>{wheel}</View>
     </View>
   );
+}
+
+function scoreValues(raw: unknown): number[] {
+  const values = raw && typeof raw === 'object' ? (raw as { values?: unknown }).values : undefined;
+  return Array.isArray(values) ? values.filter((v): v is number => typeof v === 'number') : [];
+}
+
+function parseFacts(raw: unknown): { label: string; value: string }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((f) => {
+    const { label, value } = (f ?? {}) as { label?: unknown; value?: unknown };
+    return typeof label === 'string' && (typeof value === 'string' || typeof value === 'number')
+      ? [{ label, value: String(value) }]
+      : [];
+  });
 }
 
 const styles = StyleSheet.create({
@@ -298,6 +362,37 @@ const styles = StyleSheet.create({
     gap: layoutTokens.gap,
     flexShrink: 1,
   },
+  factsRow: {
+    gap: 20,
+  },
+  factsBlock: {
+    flex: 1,
+    gap: 8,
+  },
+  fact: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  factLabel: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: fontFamily.regular,
+    includeFontPadding: false,
+  },
+  factValue: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: fontFamily.semiBold,
+    includeFontPadding: false,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+  factsNote: {
+    width: '100%',
+    fontSize: 12,
+    lineHeight: 16,
+  },
   ringWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -319,7 +414,7 @@ const styles = StyleSheet.create({
   },
   // Small "out of N" caption beneath the big value when `showTotal` is set.
   ringSubValue: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: fontFamily.regular,
     includeFontPadding: false,
     opacity: 0.75,

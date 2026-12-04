@@ -13,6 +13,6 @@ export function dataDetailBlueprint(title: string): ScreenBlueprint {
 }
 
 /** Opens a data card's page: its own `viewPath`, else the standard detail page. */
-export function openDataDetail(context: NodeProps['context'], title: string, viewPath?: string) {
-  context.dispatch({ type: 'OpenCustomView', viewUrl: viewPath ?? DATA_DETAIL_VIEW, params: { title } });
+export function openDataDetail(context: NodeProps['context'], title: string, viewPath?: string, card?: unknown) {
+  context.dispatch({ type: 'OpenCustomView', viewUrl: viewPath ?? DATA_DETAIL_VIEW, params: { title, card } });
 }
