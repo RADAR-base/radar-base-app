@@ -43,6 +43,8 @@ export const HeaderSchema = z
     showBackButton: z.boolean().optional(),
     showSettings: z.boolean().optional(),
     showNotifications: z.boolean().optional(),
+    /** `true` drops the home tab's coloured panel, so its header sits flat on the page like the other tabs'. */
+    transparent: z.boolean().optional(),
     /** Leading header icon: `true` (default) shows the profile picture, `false` the RadarBase wordmark. */
     profileIcon: z.boolean().optional(),
     /** Home-tab greeting "Edit" affordance. Defaults to shown; set `false` to hide it. (Only the home

@@ -573,9 +573,9 @@ function deriveHeaderNode(manifest: AppManifest, tabId: string, context: SDUICon
   return {
     id: 'shell-header',
     type: 'HeaderNode',
-    // The first tab keeps the colored navy panel + greeting; every other tab is a transparent
-    // header showing the tab's label as a plain page title.
-    transparent: !isHomeTab,
+    // The first tab keeps the colored navy panel + greeting (unless `header.transparent`); every other
+    // tab is a transparent header showing the tab's label as a plain page title.
+    transparent: !isHomeTab || header.transparent === true,
     backgroundColor: header.backgroundColor,
     textColor: header.textColor,
     title: isHomeTab ? header.title : tab?.label ?? header.title,
