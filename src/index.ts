@@ -98,6 +98,7 @@ export {
   GoalProgressCardNode,
   TrendCardNode,
   BarCardNode,
+  StressLevelCardNode,
   TextCardNode,
   OnDemandTaskListNode,
   CardSectionNode,

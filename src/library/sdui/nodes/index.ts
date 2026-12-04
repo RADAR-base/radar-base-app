@@ -16,6 +16,7 @@ import { DataRangeNode } from './DataRangeNode';
 import { GoalProgressCardNode } from './card/GoalProgressCardNode';
 import { TrendCardNode } from './card/TrendCardNode';
 import { BarCardNode } from './card/BarCardNode';
+import { StressLevelCardNode } from './card/StressLevelCardNode';
 import { TextCardNode } from './card/TextCardNode';
 import { OnDemandTaskListNode } from './section/OnDemandTaskListNode';
 import { StreakCardNode } from './card/StreakCardNode';
@@ -80,6 +81,7 @@ export function registerBuiltInNodes(): void {
   registry.register('GoalProgressCardNode', GoalProgressCardNode);
   registry.register('TrendCardNode', TrendCardNode);
   registry.register('BarCardNode', BarCardNode);
+  registry.register('StressLevelCardNode', StressLevelCardNode);
   registry.register('TextCardNode', TextCardNode);
   registry.register('OnDemandTaskListNode', OnDemandTaskListNode);
   registry.register('StreakCardNode', StreakCardNode);
@@ -110,6 +112,7 @@ export {
   GoalProgressCardNode,
   TrendCardNode,
   BarCardNode,
+  StressLevelCardNode,
   TextCardNode,
   OnDemandTaskListNode,
   StreakCardNode,

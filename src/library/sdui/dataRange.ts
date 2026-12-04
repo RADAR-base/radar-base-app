@@ -142,6 +142,10 @@ const RANGED_KEYS = [
   'stages',
   'barColor',
   'sleepScore',
+  // The stress level card's calm time, its calmest stretch and the reading's time.
+  'calm',
+  'calmest',
+  'time',
   // The sleep card's nights (its Week and Month rows).
   'nights',
 ] as const;
