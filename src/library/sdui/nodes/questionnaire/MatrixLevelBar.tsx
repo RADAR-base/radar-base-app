@@ -12,13 +12,13 @@ import type { Question, SelectChoice } from '../../../../types';
 import { PRESS_IN_MS, PRESS_OUT_MS, PRESS_SCALE } from './choicePress';
 import { RING_ALPHA, SELECTED_RING, SELECT_MS } from './optionCard';
 import { plainLabel, richLabel } from './richLabel';
-import { cardShadow, ensureContrast, fontFamily, mix, tracking, withAlpha } from '../../../../theme/theme';
+import { cardShadow, ensureContrast, fontFamily, mix, scaledRadius, tracking, withAlpha } from '../../../../theme/theme';
 
 /** Rows with at least this many options are a scale and fill up to the answer; yes/no fills only it. */
 const SCALE_MIN_CHOICES = 3;
 
 // Figma 4460:25232.
-const CARD_RADIUS = 36;
+const CARD_RADIUS = scaledRadius(36);
 const STEP_HEIGHT = 26;
 /** The filled step's pale edge, drawn as a padded parent so it sits outside the fill. */
 const STEP_EDGE = 2;

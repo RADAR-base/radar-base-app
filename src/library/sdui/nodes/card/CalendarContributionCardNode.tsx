@@ -297,6 +297,8 @@ function ContributionWheel({
             styles.day,
             { color: textColor, fontSize: size * DAY_FONT, lineHeight: size * DAY_FONT * 1.2 },
           ]}
+          // Sized from its circle, so it doesn't grow with the phone's text size.
+          maxFontSizeMultiplier={1}
         >
           {day}
         </Text>
@@ -508,7 +510,7 @@ function DetailRow({
   return (
     <View style={styles.detailRow}>
       <View style={[styles.detailDot, { backgroundColor: dot }]} />
-      <Text style={[styles.detailName, { color: text }]} numberOfLines={1}>
+      <Text style={[styles.detailName, { color: text }]}>
         {name}
       </Text>
       <Text style={[styles.detailStatus, { color: muted }]}>{status}</Text>

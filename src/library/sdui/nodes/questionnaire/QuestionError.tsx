@@ -153,7 +153,9 @@ const styles = StyleSheet.create({
     gap: 9,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    borderRadius: layoutTokens.radiusPill,
+    // The card radius, not the pill's: a message can wrap to several lines, and a pill that tall turns
+    // into a stadium. One line still reads as a pill, since the radius is more than half its height.
+    borderRadius: layoutTokens.radiusCard,
     backgroundColor: FAILED_COLOR,
     // Room for the knock — see `REFUSAL_DISTANCE`.
     marginHorizontal: REFUSAL_DISTANCE,

@@ -53,11 +53,9 @@ const TYPE_STYLES: Record<
   info: { iconColor: notificationColors.info, Icon: InfoIcon, w: 22, h: 22 },
 };
 
-/** The unread dot, and the gap between it and its card (Figma "Notification row"). */
-const UNREAD_DOT_SIZE = 8;
-const UNREAD_DOT_GAP = 16;
-/** Everything left of a card, so the stack's peeking cards line up under it. */
-const DOT_SLOT = UNREAD_DOT_SIZE + UNREAD_DOT_GAP;
+/** The unread dot, in the card's top-right corner. */
+const UNREAD_DOT_SIZE = 12;
+const UNREAD_DOT_INSET = 12;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -214,13 +212,11 @@ function CardFace({
         <View style={styles.textBlock}>
           <Text
             style={[styles.title, !unread && styles.titleRead, { color: tokens.text.primary }]}
-            numberOfLines={2}
           >
             {notification.title}
           </Text>
           <Text
             style={[styles.description, { color: tokens.card.stats.description }]}
-            numberOfLines={2}
           >
             {notification.description}
           </Text>
@@ -262,10 +258,7 @@ function useUnreadDot(unread: boolean, index: number) {
   return useAnimatedStyle(() => ({ opacity: progress.value }));
 }
 
-/**
- * The dot's slot, kept on read rows too so every card stays the same width. Red, like the dot on the
- * header's bell, so the two read as the same signal.
- */
+/** Inside the card's top-right corner. Red, like the dot on the header's bell, so the two read as the same signal. */
 function UnreadDot({ unread, index, tokens }: { unread: boolean; index: number; tokens: ColorTokens }) {
   const style = useUnreadDot(unread, index);
   return <Animated.View style={[styles.dot, { backgroundColor: tokens.header.redBubble }, style]} />;
@@ -297,7 +290,6 @@ function NotificationCard({
   const unread = !notification.read;
   return (
     <View style={styles.row}>
-      <UnreadDot unread={unread} index={index} tokens={tokens} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
@@ -312,6 +304,7 @@ function NotificationCard({
       >
         <UnreadShadow unread={unread} index={index} tokens={tokens} />
         <CardFace notification={notification} tokens={tokens} unread={unread} />
+        <UnreadDot unread={unread} index={index} tokens={tokens} />
       </Pressable>
     </View>
   );
@@ -417,7 +410,7 @@ function NotificationStack({
                 styles.peek,
                 {
                   backgroundColor: tokens.card.background,
-                  left: DOT_SLOT + STACK_PEEK_INSET * depth,
+                  left: STACK_PEEK_INSET * depth,
                   right: STACK_PEEK_INSET * depth,
                   top: STACK_PEEK_OFFSET * depth,
                   bottom: STACK_PEEK_OFFSET * (STACK_PEEK_DEPTH - depth),
@@ -434,7 +427,6 @@ function NotificationStack({
             simply the newest notification again, or it would be the one card in the list you could
             never reach a second time. */}
         <View style={styles.row}>
-          <UnreadDot unread={unread} index={index} tokens={tokens} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${unread ? 'Unread. ' : ''}${newest.title}${
@@ -455,6 +447,7 @@ function NotificationStack({
               unread={unread}
               count={expanded ? undefined : items.length}
             />
+            <UnreadDot unread={unread} index={index} tokens={tokens} />
           </Pressable>
         </View>
 
@@ -613,9 +606,11 @@ const styles = StyleSheet.create({
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: UNREAD_DOT_GAP,
   },
   dot: {
+    position: 'absolute',
+    top: UNREAD_DOT_INSET,
+    right: UNREAD_DOT_INSET,
     width: UNREAD_DOT_SIZE,
     height: UNREAD_DOT_SIZE,
     borderRadius: UNREAD_DOT_SIZE / 2,
@@ -759,8 +754,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   time: {
-    fontSize: 10,
-    lineHeight: 12,
+    fontSize: 12,
+    lineHeight: 16,
     fontFamily: fontFamily.regular,
     letterSpacing: tracking.regular,
     includeFontPadding: false,

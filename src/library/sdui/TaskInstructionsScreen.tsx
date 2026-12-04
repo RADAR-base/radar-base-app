@@ -162,7 +162,7 @@ export function TaskInstructionsScreen({
             />
           )}
         </Pressable>
-        <Text style={[styles.taskName, { color: tokens.card.hint.text }]} numberOfLines={1}>
+        <Text style={[styles.taskName, { color: tokens.card.hint.text }]}>
           {taskName}
         </Text>
         <View style={styles.headerSpacer} />

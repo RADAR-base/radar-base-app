@@ -7,10 +7,17 @@ import { Platform, Text, TextInput } from 'react-native';
  * break (overlapping/clipped content). Paired with cards using `minHeight` (not fixed `height`) so
  * they still grow to fit text within this cap.
  *
- * 1.3 = up to 30% larger. Raise it as more layouts are made fully reflowable; lower it if any screen
- * still breaks at the top of the range.
+ * 1.5 = up to 50% larger (raised from 1.3 after the 26 Nov testing, where larger text was needed and
+ * capped). Lower it if any screen still breaks at the top of the range.
  */
-export const MAX_FONT_SCALE = 1.3;
+export const MAX_FONT_SCALE = 1.5;
+
+/**
+ * Text drawn inside a fixed-size graphic (a ring's centre, a day circle, a chart axis) grows only this much:
+ * the graphic doesn't grow with it, so past this the text spills onto the drawing. Pair it with
+ * `adjustsFontSizeToFit` so a long value shrinks rather than clips.
+ */
+export const GRAPHIC_MAX_FONT_SCALE = 1.2;
 
 /**
  * Android draws text with extra vertical font padding (`includeFontPadding`, on by default) that iOS

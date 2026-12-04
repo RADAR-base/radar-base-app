@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
   type StyleProp,
   type TextStyle,
 } from 'react-native';
@@ -21,6 +22,7 @@ import {
   cardShadow,
   ensureContrast,
   layout as layoutTokens,
+  scaledRadius,
   textStyle,
   withAlpha,
   type ThemeMode,
@@ -160,12 +162,14 @@ function formatParts(date: Date, options: Intl.DateTimeFormatOptions): Part[] {
   }
 }
 
-const RADIUS = 32;
+const RADIUS = scaledRadius(32);
 const RING_WIDTH = 5;
 const BORDER_WIDTH = 2;
 const RING_ALPHA = 0.5;
 const RING_MS = 180;
 const BADGE_SIZE = 36;
+/** From this text size up (the phone's setting), the date's lines stack under the day. */
+const LARGE_TEXT_SCALE = 1.2;
 const VALUE_MS = 260;
 const VALUE_SHIFT = 10;
 const EXPAND_MS = 300;
@@ -346,6 +350,9 @@ export function DateTimeQuestionInput({
     opacity: expand.value,
   }));
 
+  // With the phone's larger text, the day stacks over its lines and each line wraps as one text, so the
+  // weekday, time and month can't break mid-value or drift out of line with the day.
+  const largeText = useWindowDimensions().fontScale >= LARGE_TEXT_SCALE;
   const Picker = picker.default;
   const Icon = kind === 'time' ? AlarmIcon : CalendarIcon;
   const time = selected ? formatParts(selected, TIME_FORMAT) : [];
@@ -384,6 +391,23 @@ export function DateTimeQuestionInput({
               <View style={styles.hero}>
                 <RollingParts parts={clock} style={[styles.numeral, primary]} />
                 {!!period && <RollingText text={period} style={[styles.unit, secondary]} />}
+              </View>
+            ) : largeText ? (
+              <View style={styles.heroStacked}>
+                <RollingText text={String(selected.getDate())} style={[styles.numeral, primary]} />
+                <Text style={[styles.primaryLine, primary]}>
+                  {[
+                    ...formatParts(selected, WEEKDAY_FORMAT),
+                    ...(kind === 'datetime' ? [{ type: 'literal', value: ' · ' }, ...time] : []),
+                  ]
+                    .map(p => p.value)
+                    .join('')}
+                </Text>
+                <Text style={[styles.secondaryLine, secondary]}>
+                  {formatParts(selected, MONTH_FORMAT)
+                    .map(p => p.value)
+                    .join('')}
+                </Text>
               </View>
             ) : (
               <View style={styles.hero}>
@@ -454,6 +478,7 @@ const styles = StyleSheet.create({
   label: { flex: 1, ...textStyle(14, 20, 'medium') },
   placeholder: textStyle(20, 28, 'light'),
   hero: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  heroStacked: { gap: 2 },
   numeral: { ...textStyle(44, 48, 'semiBold'), fontWeight: '600', letterSpacing: -1 },
   unit: textStyle(18, 30, 'regular'),
   parts: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end' },

@@ -1,4 +1,5 @@
 import React from 'react';
+import { GRAPHIC_MAX_FONT_SCALE } from '../../../../theme/fontScaling';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -125,7 +126,7 @@ export function SleepStagesRing({
       </Animated.View>
 
       <View style={[styles.center, { paddingHorizontal: stroke + 12 }]} pointerEvents="none">
-        <Animated.Text style={[styles.value, { color: text }, valueRise]} numberOfLines={1} adjustsFontSizeToFit>
+        <Animated.Text style={[styles.value, { color: text }, valueRise]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={GRAPHIC_MAX_FONT_SCALE}>
           {valueText}
         </Animated.Text>
       </View>

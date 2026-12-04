@@ -88,7 +88,7 @@ const barStyles = StyleSheet.create({
     alignItems: 'center',
   },
   dayLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: fontFamily.semiBold,
     includeFontPadding: false,
     fontWeight: '600',

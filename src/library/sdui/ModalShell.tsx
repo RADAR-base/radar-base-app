@@ -272,8 +272,8 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   subtitle: {
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 16,
+    lineHeight: 22,
     textAlign: 'center',
     fontFamily: fontFamily.regular,
     letterSpacing: tracking.regular,

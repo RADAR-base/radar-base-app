@@ -12,6 +12,7 @@ import {
   layout as layoutTokens,
   tracking,
   withAlpha,
+  scaledRadius,
 } from '../../../../theme/theme';
 import { REFUSAL_DISTANCE, refusalKnock } from './choicePress';
 import { FAILED_COLOR } from './QuestionError';
@@ -52,7 +53,7 @@ interface TextQuestionInputProps {
 }
 
 /** Figma 3593:4092. Corner radius of the writing area. */
-const RADIUS = 32;
+const RADIUS = scaledRadius(32);
 /** Inset of the text from the card's edge. The design's 32 left a lot of empty margin around a
  *  smaller type size, so this takes the app's shared card padding instead — the same inset the
  *  passage card and the action cards use. */

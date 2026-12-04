@@ -6,7 +6,7 @@ import HomeIcon from '../../../../theme/icons/homenavbar.svg';
 import CalendarIcon from '../../../../theme/icons/calendarnavbar.svg';
 import ProfileIcon from '../../../../theme/icons/profilenavbar.svg';
 import DataIcon from '../../../../theme/icons/datanavbar.svg';
-import { getColorTokens, navbarLayout } from '../../../../theme/theme';
+import { getColorTokens, layout, navbarLayout } from '../../../../theme/theme';
 import { navSelected } from '../../selectedPill';
 import { NavbarItemNode } from './NavbarItemNode';
 import type { NodeProps } from '../../types';
@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   container: {
     alignSelf: 'center',
     borderWidth: 1,
-    borderRadius: 38,
+    borderRadius: layout.radiusPill,
     padding: navbarLayout.containerPadding,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 1,
