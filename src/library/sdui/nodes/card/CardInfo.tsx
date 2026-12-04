@@ -7,11 +7,11 @@ import { ModalInfoRows, type InfoRowSpec } from '../../ModalInfoRow';
 import type { NodeProps } from '../../types';
 
 /**
- * Which icon a data card's header shows: the arrow with `showOpenButton: true` (or a `viewPath`,
- * unless it's `false`), opening its detail page; otherwise the ⓘ.
+ * Which icon a data card's header shows: the arrow when it has a `viewPath` to open (unless
+ * `showOpenButton` is `false`); otherwise the ⓘ.
  */
 export function headerIcons(info: string | undefined, viewPath: string | undefined, showOpenButton: unknown) {
-  const showOpen = showOpenButton === true || (!!viewPath && showOpenButton !== false);
+  const showOpen = !!viewPath && showOpenButton !== false;
   return { showInfo: !!info && !showOpen, showOpen };
 }
 

@@ -4,6 +4,7 @@ import Animated, { useAnimatedScrollHandler, useSharedValue } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { navbarLayout, layout as layoutTokens } from '../../../theme/theme';
 import { PageScrollContext } from '../PageScrollContext';
+import { PeriodStepProvider } from '../dataRange';
 import { ScrollLockContext } from '../ScrollLockContext';
 import { TabHeaderContext } from '../TabHeaderContext';
 import { useHeaderInset } from '../BlurHeader';
@@ -54,6 +55,8 @@ export function ViewNode({ node, context, render }: NodeProps) {
   const headerBg = header && !header.transparent ? header.panelColor : 'transparent';
 
   const children = asNodeArray(node.children);
+  // A range filter with arrows steps every card on the page back through earlier periods together.
+  const stepper = children?.some((c) => c.type === 'DataRangeNode' && c.stepper === true) ?? false;
 
   // Shared with content that pins itself under the bar as the page scrolls (the data filter).
   const scrollY = useSharedValue(0);
@@ -124,7 +127,7 @@ export function ViewNode({ node, context, render }: NodeProps) {
               customGap != null && { gap: customGap },
             ]}
           >
-            {render(children)}
+            {stepper ? <PeriodStepProvider>{render(children)}</PeriodStepProvider> : render(children)}
           </View>
         </Animated.ScrollView>
       </PageScrollContext.Provider>
