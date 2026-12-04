@@ -247,6 +247,8 @@ The full task lifecycle, from schedule to completion:
 | `title` | The card's title. The empty state is worded from it ("No steps yet today"). |
 | `size` | `"small"` for the square, one-column version, laid out by a `CardSectionNode` with `layout: "grid"`. Large by default. |
 | `info` | Adds an ⓘ beside the title that opens a dialog with this text. Sleep cards also explain each sleep stage. |
+| `infoSections` | Short titled paragraphs under the ⓘ text, as `[{ "title": "What affects it", "text": "Sleep, illness and stress." }]`. The dialog also shows the card's icon on a soft panel of its colour. |
+| `infoNote` | A one-line caution at the end of the ⓘ dialog, e.g. "Not a medical measurement." |
 | `stats` | `true` adds the period's three figures under a large line or bar card's chart: Average / Lowest / Highest for a reading, Average / Most / Least (Longest / Shortest for a duration), or Total / Average / Most with `aggregate: "total"`. |
 | `showOpenButton` | `false` hides the arrow a card with a `viewPath` shows. |
 | `viewPath` | The card's [detail page](#detail-pages): a blueprint its arrow opens. |

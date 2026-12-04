@@ -19,10 +19,10 @@ export const STAGE_LABELS: Record<SleepStage, string> = {
 
 /** What each stage is, for a sleep card's ⓘ. */
 const STAGE_DESCRIPTIONS: Record<SleepStage, string> = {
-  deep: 'Your deepest, most restful sleep, when your body recovers. Most of it comes in the first half of the night.',
-  rem: 'When most dreaming happens. It helps with memory and mood, and gets longer towards morning.',
-  light: 'Most of the night is light sleep, linking the other stages together. Apple Health calls it Core.',
-  awake: 'Short times awake. A few each night are normal, and most are too brief to remember.',
+  deep: 'Your most restful sleep.',
+  rem: 'When most dreaming happens.',
+  light: 'Most of the night.',
+  awake: 'Short wakings. A few are normal.',
 };
 
 /** A row per stage for the ⓘ. */
