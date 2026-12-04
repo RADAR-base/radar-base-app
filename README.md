@@ -217,6 +217,7 @@ The full task lifecycle, from schedule to completion:
 | `DataRangeNode` | Day / Week / Month filter that the data cards on the page follow |
 | `GoalProgressCardNode` | A figure against its goal, with a progress bar (e.g. steps) — see [Data cards](#data-cards) |
 | `TrendCardNode` | A reading across the period as a line, with an optional usual range (e.g. heart rate) |
+| `StressLevelCardNode` | Stress as a level (Calm, Steady, Engaged, High) on a calm → high bar, the period's hours or days coloured by level, and the calmest stretch. `value` (0–100), `values`, `time`, `calm` (minutes), `calmest`; `size: "small"` for the 1×1 version |
 | `BarCardNode` | Bars across the period, single or stacked; a sleep timeline under Day (e.g. sleep, phone use) |
 | `StatCardNode` | Engagement stat card (check-in / streak / active days) |
 | `DataWheelCardNode` | Circular progress ring for a wearable metric, or a night's sleep stages |

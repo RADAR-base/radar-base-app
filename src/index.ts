@@ -100,6 +100,7 @@ export {
   GoalProgressCardNode,
   TrendCardNode,
   BarCardNode,
+  StressLevelCardNode,
   CardSectionNode,
   TaskListSectionNode,
   ConnectDevicesMenuNode,

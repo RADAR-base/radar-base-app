@@ -1,5 +1,5 @@
 import React from 'react';
-import { LinearGradient, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { mix, type ThemeMode } from '../../../../theme/theme';
 
 /** Stress on its 0–100 scale: low in blue, through orange, to high in red. Each at least 3:1 on its card. */
@@ -29,6 +29,22 @@ export function stressColor(value: number, mode: ThemeMode): string {
     if (v <= hi) return mix(loColor, hiColor, (v - lo) / (hi - lo));
   }
   return stops[stops.length - 1][1];
+}
+
+/** The whole scale as one rounded bar, low on the left (the stress level card's, Figma 4983:2607). */
+export function StressScaleBar({ width, height, mode, id }: { width: number; height: number; mode: ThemeMode; id: string }) {
+  return (
+    <Svg width={width} height={height}>
+      <Defs>
+        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+          {STOPS[mode].map(([v, color]) => (
+            <Stop key={v} offset={v / MAX} stopColor={color} />
+          ))}
+        </LinearGradient>
+      </Defs>
+      <Rect width={width} height={height} rx={height / 2} fill={`url(#${id})`} />
+    </Svg>
+  );
 }
 
 /** The scale as an SVG gradient up the plot, so a line or bar is blue where it's low and red where it's high. */

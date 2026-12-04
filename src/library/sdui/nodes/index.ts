@@ -18,6 +18,7 @@ import { DataRangeNode } from './DataRangeNode';
 import { GoalProgressCardNode } from './card/GoalProgressCardNode';
 import { TrendCardNode } from './card/TrendCardNode';
 import { BarCardNode } from './card/BarCardNode';
+import { StressLevelCardNode } from './card/StressLevelCardNode';
 import { StreakCardNode } from './card/StreakCardNode';
 import { BarChartCardNode } from './card/BarChartCardNode';
 import { ArcDataCardNode } from './card/ArcDataCardNode';
@@ -82,6 +83,7 @@ export function registerBuiltInNodes(): void {
   registry.register('GoalProgressCardNode', GoalProgressCardNode);
   registry.register('TrendCardNode', TrendCardNode);
   registry.register('BarCardNode', BarCardNode);
+  registry.register('StressLevelCardNode', StressLevelCardNode);
   registry.register('StreakCardNode', StreakCardNode);
   registry.register('BarChartCardNode', BarChartCardNode);
   registry.register('ArcDataCardNode', ArcDataCardNode);
@@ -112,6 +114,7 @@ export {
   GoalProgressCardNode,
   TrendCardNode,
   BarCardNode,
+  StressLevelCardNode,
   StreakCardNode,
   BarChartCardNode,
   ArcDataCardNode,

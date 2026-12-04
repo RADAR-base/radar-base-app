@@ -97,6 +97,7 @@ export {
   GoalProgressCardNode,
   TrendCardNode,
   BarCardNode,
+  StressLevelCardNode,
   BarChartCardNode,
   ArcDataCardNode,
   LineGraphCardNode,
