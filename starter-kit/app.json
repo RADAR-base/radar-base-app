@@ -1,0 +1,83 @@
+{
+  "expo": {
+    "name": "RADAR-Base Starter",
+    "slug": "radar-base-starter",
+    "version": "0.1.0",
+    "scheme": "com.radarbase.starter",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-font",
+      "expo-audio",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "This app uses the camera to scan QR codes for study enrolment."
+        }
+      ],
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "This app reads your health data to track study metrics.",
+          "NSHealthUpdateUsageDescription": "This app writes health data related to your study participation."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static",
+            "privacyManifestAggregationEnabled": false,
+            "deploymentTarget": "16.4"
+          }
+        }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-video"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.radarbase.starter-app",
+      "scheme": "com.radarbase.starter",
+      "deploymentTarget": "16.4",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "This app requires microphone access to record audio messages."
+      },
+      "appleTeamId": "J7SH7ST98B"
+    },
+    "android": {
+      "edgeToEdgeEnabled": true,
+      "package": "org.radarbase.starter_app",
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "com.radarbase.starter",
+              "host": "enrol"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
+    },
+    "web": {
+      "bundler": "metro"
+    }
+  }
+}
