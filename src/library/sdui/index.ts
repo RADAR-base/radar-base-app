@@ -88,6 +88,7 @@ export {
   DataWheelCardNode,
   OnDemandCardNode,
   OnDemandTaskListNode,
+  CalendarContributionCardNode,
   BarChartCardNode,
   ArcDataCardNode,
   LineGraphCardNode,

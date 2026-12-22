@@ -10,6 +10,7 @@ import { ToDoStatusNode } from './card/ToDoStatusNode';
 import { DataWheelCardNode } from './card/DataWheelCardNode';
 import { OnDemandCardNode } from './card/OnDemandCardNode';
 import { OnDemandTaskListNode } from './section/OnDemandTaskListNode';
+import { CalendarContributionCardNode } from './card/CalendarContributionCardNode';
 import { StreakCardNode } from './card/StreakCardNode';
 import { BarChartCardNode } from './card/BarChartCardNode';
 import { ArcDataCardNode } from './card/ArcDataCardNode';
@@ -66,6 +67,7 @@ export function registerBuiltInNodes(): void {
   registry.register('DataWheelCardNode', DataWheelCardNode);
   registry.register('OnDemandCardNode', OnDemandCardNode);
   registry.register('OnDemandTaskListNode', OnDemandTaskListNode);
+  registry.register('CalendarContributionCardNode', CalendarContributionCardNode);
   registry.register('StreakCardNode', StreakCardNode);
   registry.register('BarChartCardNode', BarChartCardNode);
   registry.register('ArcDataCardNode', ArcDataCardNode);
@@ -88,6 +90,7 @@ export {
   DataWheelCardNode,
   OnDemandCardNode,
   OnDemandTaskListNode,
+  CalendarContributionCardNode,
   StreakCardNode,
   BarChartCardNode,
   ArcDataCardNode,

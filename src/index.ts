@@ -92,6 +92,7 @@ export {
   DataWheelCardNode,
   OnDemandCardNode,
   OnDemandTaskListNode,
+  CalendarContributionCardNode,
   CardSectionNode,
   TaskListSectionNode,
   ConnectDevicesMenuNode,
