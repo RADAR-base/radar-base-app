@@ -14,6 +14,10 @@ import { CalendarContributionCardNode } from './card/CalendarContributionCardNod
 import { StudyInfoCardNode } from './card/StudyInfoCardNode';
 import { TextCardNode } from './card/TextCardNode';
 import { DevicesCardNode } from './card/DevicesCardNode';
+import { DataRangeNode } from './DataRangeNode';
+import { GoalProgressCardNode } from './card/GoalProgressCardNode';
+import { TrendCardNode } from './card/TrendCardNode';
+import { BarCardNode } from './card/BarCardNode';
 import { StreakCardNode } from './card/StreakCardNode';
 import { BarChartCardNode } from './card/BarChartCardNode';
 import { ArcDataCardNode } from './card/ArcDataCardNode';
@@ -74,6 +78,10 @@ export function registerBuiltInNodes(): void {
   registry.register('StudyInfoCardNode', StudyInfoCardNode);
   registry.register('TextCardNode', TextCardNode);
   registry.register('DevicesCardNode', DevicesCardNode);
+  registry.register('DataRangeNode', DataRangeNode);
+  registry.register('GoalProgressCardNode', GoalProgressCardNode);
+  registry.register('TrendCardNode', TrendCardNode);
+  registry.register('BarCardNode', BarCardNode);
   registry.register('StreakCardNode', StreakCardNode);
   registry.register('BarChartCardNode', BarChartCardNode);
   registry.register('ArcDataCardNode', ArcDataCardNode);
@@ -100,6 +108,10 @@ export {
   StudyInfoCardNode,
   TextCardNode,
   DevicesCardNode,
+  DataRangeNode,
+  GoalProgressCardNode,
+  TrendCardNode,
+  BarCardNode,
   StreakCardNode,
   BarChartCardNode,
   ArcDataCardNode,
