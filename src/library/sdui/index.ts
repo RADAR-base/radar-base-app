@@ -91,6 +91,7 @@ export {
   CalendarContributionCardNode,
   StudyInfoCardNode,
   TextCardNode,
+  DevicesCardNode,
   BarChartCardNode,
   ArcDataCardNode,
   LineGraphCardNode,

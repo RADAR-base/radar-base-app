@@ -13,6 +13,7 @@ import { OnDemandTaskListNode } from './section/OnDemandTaskListNode';
 import { CalendarContributionCardNode } from './card/CalendarContributionCardNode';
 import { StudyInfoCardNode } from './card/StudyInfoCardNode';
 import { TextCardNode } from './card/TextCardNode';
+import { DevicesCardNode } from './card/DevicesCardNode';
 import { StreakCardNode } from './card/StreakCardNode';
 import { BarChartCardNode } from './card/BarChartCardNode';
 import { ArcDataCardNode } from './card/ArcDataCardNode';
@@ -72,6 +73,7 @@ export function registerBuiltInNodes(): void {
   registry.register('CalendarContributionCardNode', CalendarContributionCardNode);
   registry.register('StudyInfoCardNode', StudyInfoCardNode);
   registry.register('TextCardNode', TextCardNode);
+  registry.register('DevicesCardNode', DevicesCardNode);
   registry.register('StreakCardNode', StreakCardNode);
   registry.register('BarChartCardNode', BarChartCardNode);
   registry.register('ArcDataCardNode', ArcDataCardNode);
@@ -97,6 +99,7 @@ export {
   CalendarContributionCardNode,
   StudyInfoCardNode,
   TextCardNode,
+  DevicesCardNode,
   StreakCardNode,
   BarChartCardNode,
   ArcDataCardNode,

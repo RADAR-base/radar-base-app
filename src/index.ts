@@ -95,6 +95,7 @@ export {
   CalendarContributionCardNode,
   StudyInfoCardNode,
   TextCardNode,
+  DevicesCardNode,
   CardSectionNode,
   TaskListSectionNode,
   ConnectDevicesMenuNode,
