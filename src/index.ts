@@ -93,6 +93,8 @@ export {
   OnDemandCardNode,
   OnDemandTaskListNode,
   CalendarContributionCardNode,
+  StudyInfoCardNode,
+  TextCardNode,
   CardSectionNode,
   TaskListSectionNode,
   ConnectDevicesMenuNode,

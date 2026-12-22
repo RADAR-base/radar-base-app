@@ -89,6 +89,8 @@ export {
   OnDemandCardNode,
   OnDemandTaskListNode,
   CalendarContributionCardNode,
+  StudyInfoCardNode,
+  TextCardNode,
   BarChartCardNode,
   ArcDataCardNode,
   LineGraphCardNode,
