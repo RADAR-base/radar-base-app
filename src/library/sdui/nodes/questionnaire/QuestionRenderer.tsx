@@ -12,6 +12,7 @@ import { SliderInput } from './SliderInput';
 import { VerticalSliderInput } from './VerticalSliderInput';
 import { ScaleInput } from './ScaleInput';
 import { TextQuestionInput } from './TextQuestionInput';
+import { DateTimeQuestionInput, dateTimeKind } from './DateTimeQuestionInput';
 import { InfoScreen } from './InfoScreen';
 import { SpeechInput, type SpeechPhase } from './SpeechInput';
 import { speechContent } from './speechContent';
@@ -76,6 +77,8 @@ interface QuestionRendererProps {
   /** How many times the participant has tried to move on — text inputs surface their errors, and
    *  shake, from here. */
   submitAttempt?: number;
+  /** Whether this is the panel on screen. Parked panels stay mounted, so media pauses on this. */
+  isActive?: boolean;
   /** Reports whether the current answer would pass, and why not — the screen draws the message. */
   onValidityChange?: (valid: boolean, reason?: string | null) => void;
   /**
@@ -141,6 +144,7 @@ export function QuestionRenderer({
   onAnswer,
   bottomReserve,
   pageInset,
+  isActive = true,
   submitAttempt,
   onValidityChange,
   onScrollLock,
@@ -333,7 +337,29 @@ export function QuestionRenderer({
           />
         );
 
-      case 'text':
+      case 'text': {
+        // REDCap stores dates and times as validated text; draw those with the native picker.
+        const dateKind = dateTimeKind(question.text_validation_type_or_show_slider_number);
+        if (dateKind) {
+          return (
+            <DateTimeQuestionInput
+              kind={dateKind}
+              value={value != null ? String(value) : undefined}
+              onChange={onChange}
+              textValidationMin={question.text_validation_min}
+              textValidationMax={question.text_validation_max}
+              primaryColor={primaryColor}
+              textColor={textColor}
+              textSecondaryColor={textSecondaryColor}
+              accentColor={accentColor}
+              surfaceColor={surfaceColor}
+              mode={mode}
+              submitAttempt={submitAttempt}
+              onValidityChange={onValidityChange}
+              errorMessage={errorMessage}
+            />
+          );
+        }
         return (
           <TextQuestionInput
             validationType={question.text_validation_type_or_show_slider_number}
@@ -351,6 +377,7 @@ export function QuestionRenderer({
             errorMessage={errorMessage}
           />
         );
+      }
 
       // Speech / voice task. Without this it fell through to `default` and rendered a text box.
       // The passage to read aloud is carried by the choices' `label`s (same place `info` keeps its
@@ -358,6 +385,7 @@ export function QuestionRenderer({
       case 'audio':
         return (
           <SpeechInput
+            active={isActive}
             prompt={speechContent(question).passage}
             value={value}
             onChange={onChange}
@@ -406,6 +434,7 @@ export function QuestionRenderer({
       case 'descriptive': 
         return (
           <InfoScreen
+            active={isActive}
             label={question.field_label}
             sections={question.select_choices_or_calculations}
             primaryColor={primaryColor}
